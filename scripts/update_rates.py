@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""每天抓淡水信用合作社牌告利率，有異動才更新 index.html；失敗不寫檔。"""
+"""每天抓淡水信用合作社牌告利率並更新 index.html（含最後同步日期，無異動也更新）；失敗不寫檔。"""
 import html as htmlmod
 import pathlib
 import re
 import sys
 import urllib.request
+from datetime import datetime, timedelta, timezone
 
 URL = "https://tsc.scu.org.tw/tscm042.shtml"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -125,11 +126,13 @@ def main():
         return 1
     new = pattern.sub(lambda _: js_block(effective, demand, term, saving), old, count=1)
     new = re.sub(r"利率生效：[^・<]+", f"利率生效：{effective}", new, count=1)
+    today = datetime.now(timezone(timedelta(hours=8))).strftime("%Y/%m/%d")
+    new = re.sub(r"最後同步：\d{4}/\d{2}/\d{2}", f"最後同步：{today}", new, count=1)
     if new == old:
-        print(f"無異動（生效日 {effective}），不寫檔")
+        print(f"無異動（生效日 {effective}，最後同步 {today}），不寫檔")
         return 0
     INDEX.write_text(new, encoding="utf-8")
-    print(f"已更新利率，生效日 {effective}")
+    print(f"已更新（生效日 {effective}，最後同步 {today}）")
     return 0
 
 
