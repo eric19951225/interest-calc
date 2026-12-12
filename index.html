@@ -25,7 +25,7 @@
   .sunset-scene .water{stroke:rgba(232,130,60,.42);fill:none;stroke-linecap:round}
   .sunset-scene .bird{stroke:rgba(85,104,92,.45);fill:none;stroke-linecap:round}
   button,input{font:inherit}
-  button{cursor:pointer}
+  button{cursor:pointer;touch-action:manipulation}
   [hidden]{display:none!important}
   :root{--sp-field:clamp(6px,1.2vh,12px);--sp-card:clamp(6px,1.15vh,11px);--sp-cardpad:clamp(8px,1.45vh,15px);--sp-label:clamp(3px,.6vh,6px);--sp-chip:clamp(5px,.9vh,8px)}
   .wrap{position:relative;z-index:1;max-width:580px;margin:0 auto;padding:0 12px calc(74px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -52,16 +52,16 @@
   .money .cur{font-weight:700;color:#065f31;margin-right:8px;white-space:nowrap}
   .money input{flex:1;min-width:0;border:0;background:transparent;outline:0;font-size:1.25rem;font-weight:800;padding:4px 0;color:#14301f;font-variant-numeric:tabular-nums}
   .money .unit{color:#8a968d;font-size:.9rem;margin-right:2px}
-  .clearx{flex:none;width:28px;height:28px;border:0;border-radius:50%;background:#e9f1ec;color:#41604d;font-size:1.05rem;line-height:1;display:grid;place-items:center}
-  .clearx:active{transform:scale(.94);background:#dbe9df}
+  .clearx{flex:none;width:28px;height:28px;border:0;border-radius:50%;background:#e9f1ec;color:#41604d;font-size:1.05rem;line-height:1;display:grid;place-items:center;transition:transform .12s ease,background-color .12s ease}
+  .clearx:active{transform:scale(.96);background:#dbe9df}
   .quick{display:flex;gap:7px;margin-top:var(--sp-chip)}
-  .quick button{flex:1;border:1px solid #e0e9e2;background:#f4f8f5;border-radius:9px;min-height:29px;padding:2px;font-size:.8rem;font-weight:600;color:#41604d;white-space:nowrap}
+  .quick button{flex:1;border:1px solid #e0e9e2;background:#f4f8f5;border-radius:9px;min-height:29px;padding:2px;font-size:.8rem;font-weight:600;color:#41604d;white-space:nowrap;transition:transform .12s ease,background-color .12s ease}
   .quick button:active{transform:scale(.97);background:#e4efe7}
   .warn{margin:6px 0 0;font-size:.85rem;color:#c1121f;font-weight:600;line-height:1.5}
 
   /* 分段切換 */
   .seg{display:flex;background:#e9f1ec;border-radius:11px;padding:3px;gap:4px}
-  .seg button{flex:1;border:0;background:transparent;border-radius:8px;min-height:34px;padding:4px;font-size:.93rem;font-weight:600;color:#41604d;transition:background .15s,color .15s,transform .1s}
+  .seg button{flex:1;border:0;background:transparent;border-radius:8px;min-height:34px;padding:4px;font-size:.93rem;font-weight:600;color:#41604d;transition:background-color .12s ease,color .12s ease,transform .12s ease}
   .seg button:active{transform:scale(.98)}
   .seg button[aria-pressed="true"]{background:#065f31;color:#fff;box-shadow:0 2px 6px rgba(6,95,49,.3)}
   .seg.small{border-radius:999px;padding:3px;gap:3px}
@@ -71,22 +71,24 @@
 
   /* 期別矮格 */
   .terms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.3fr);gap:var(--sp-chip)}
-  .terms button{border:1.5px solid #cfddd3;background:#fff;border-radius:9px;min-height:32px;padding:3px 2px;font-size:.88rem;font-weight:600;color:#2c4636;white-space:nowrap;transition:background .15s,color .15s,transform .1s}
+  .terms button{border:1.5px solid #cfddd3;background:#fff;border-radius:9px;min-height:32px;padding:3px 2px;font-size:.88rem;font-weight:600;color:#2c4636;white-space:nowrap;transition:background-color .12s ease,color .12s ease,transform .12s ease}
   .terms button:active{transform:scale(.97)}
   .terms button.largeChip{border-style:dashed;border-color:#b9cec0;color:#41604d;font-size:.8rem;padding:4px 0}
   .terms button.largeChip.on{font-size:.72rem;letter-spacing:-.02em}
   .terms button[aria-pressed="true"]{background:#065f31;border-color:#065f31;color:#fff}
-  .largeToggle{width:100%;margin-top:var(--sp-chip);border:1.5px dashed #b9cec0;background:#fbfdfb;border-radius:9px;min-height:30px;font-size:.84rem;font-weight:600;color:#41604d;display:flex;align-items:center;justify-content:center;gap:6px}
+  .largeToggle{width:100%;margin-top:var(--sp-chip);border:1.5px dashed #b9cec0;background:#fbfdfb;border-radius:9px;min-height:30px;font-size:.84rem;font-weight:600;color:#41604d;display:flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s ease,background-color .12s ease,border-color .12s ease,color .12s ease}
+  .largeToggle:active{transform:scale(.98)}
   .largeToggle .chev{transition:transform .2s;color:#8a968d}
   .largeToggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
   .largeToggle.on{border-style:solid;border-color:#065f31;color:#065f31;background:#eef6f1}
   .largeRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-chip);margin-top:var(--sp-chip)}
-  .largeRow button{border:1.5px solid #cfddd3;background:#fff;border-radius:9px;min-height:32px;padding:3px 2px;font-size:.86rem;font-weight:600;color:#2c4636;white-space:nowrap}
+  .largeRow button{border:1.5px solid #cfddd3;background:#fff;border-radius:9px;min-height:32px;padding:3px 2px;font-size:.86rem;font-weight:600;color:#2c4636;white-space:nowrap;transition:transform .12s ease,background-color .12s ease,color .12s ease}
   .largeRow button:active{transform:scale(.97)}
   .largeRow button[aria-pressed="true"]{background:#065f31;border-color:#065f31;color:#fff}
   .months{display:flex;gap:var(--sp-chip);margin-top:var(--sp-chip);align-items:center}
   .months .mtag{font-size:.8rem;color:#8a968d;font-weight:600;white-space:nowrap}
-  .months button{flex:1;border:1.5px solid #cfddd3;background:#fff;border-radius:999px;min-height:29px;font-size:.84rem;font-weight:600;color:#2c4636}
+  .months button{flex:1;border:1.5px solid #cfddd3;background:#fff;border-radius:999px;min-height:29px;font-size:.84rem;font-weight:600;color:#2c4636;transition:transform .12s ease,background-color .12s ease,color .12s ease}
+  .months button:active{transform:scale(.97)}
   .months button[aria-pressed="true"]{background:#065f31;border-color:#065f31;color:#fff}
 
   /* 次要設定：年利率＋存入日 */
@@ -103,9 +105,9 @@
   .detail b{color:#14301f}
   .detail .tax{font-size:.8rem}
   .detail .tax b{color:#065f31}
-  @keyframes rise{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-  .detail.pop{animation:rise .2s ease-out}
-  @media (prefers-reduced-motion:reduce){.detail.pop{animation:none}*{transition:none!important}}
+  @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+  .detail.pop,#earlyResult.pop,.resultbar .inner.pop .binterest,.resultbar .inner.pop .btotal{animation:rise .2s ease-out both}
+  @media (prefers-reduced-motion:reduce){.detail.pop,#earlyResult.pop,.resultbar .inner.pop .binterest,.resultbar .inner.pop .btotal{animation:none}button:active{transform:none}*{transition:none!important}}
 
   /* 牌告一覽 */
   details.card{padding:0;overflow:hidden}
@@ -273,7 +275,7 @@
 </div>
 
 <div class="resultbar" aria-live="polite">
-  <div class="inner">
+  <div class="inner" id="resultInner">
     <div>
       <div class="blabel">到期利息</div>
       <div class="binterest"><span class="cur">NT$</span><span id="rInterest">—</span></div>
@@ -421,7 +423,7 @@
     }
   }
 
-  function layout(){
+  function layout(animate){
     $("methodField").hidden = state.kind!=="saving";
     document.querySelectorAll("#kindSeg button").forEach(function(b){
       b.setAttribute("aria-pressed", String(b.dataset.kind===state.kind));
@@ -430,7 +432,7 @@
     syncModeSeg();
     refreshRate();
     syncAmountMode();
-    calc();
+    calc(animate);
   }
 
   function addMonths(d, m){
@@ -459,7 +461,7 @@
     return parts;
   }
 
-  function calc(){
+  function calc(animate){
     var P = parseNum(principalEl.value);
     var rate = parseNum(rateEl.value);
     $("clearBtn").hidden = !principalEl.value;
@@ -478,7 +480,8 @@
       $("rTotal").textContent = "—";
       $("detail").textContent = P<=0 ? (isInstallment() ? "輸入每月存入金額後自動試算" : "輸入金額後自動試算") : "請確認年利率";
       maturityInterestR = null;
-      calcEarly();
+      if(animate) popDetail();
+      calcEarly(animate);
       return;
     }
 
@@ -523,9 +526,16 @@
     meta += '<span class="tax">' + taxLine + "</span>";
     $("detail").innerHTML = meta;
 
+    if(animate){ popDetail(); popResultBar(); }
+    calcEarly(animate);
+  }
+  function popDetail(){
     var d = $("detail");
     d.classList.remove("pop"); void d.offsetWidth; d.classList.add("pop");
-    calcEarly();
+  }
+  function popResultBar(){
+    var r = $("resultInner");
+    r.classList.remove("pop"); void r.offsetWidth; r.classList.add("pop");
   }
 
   /* ---- 提前解約試算 ----
@@ -542,7 +552,7 @@
     if(fm<36) return {idx:7, label:"2年期"};
     return {idx:8, label:"3年期"};
   }
-  function calcEarly(){
+  function calcEarly(animate){
     var box = $("earlyResult");
     var P = parseNum(principalEl.value);
     var rate = parseNum(rateEl.value);
@@ -620,19 +630,20 @@
       + paidRow
       + '<div class="erow total"><span class="k">應領金額</span><span class="v">NT$ '+fmt(principalTotal + interestR - paidR)+"</span></div>"
       + earlyTaxHtml;
+    if(animate){ box.classList.remove("pop"); void box.offsetWidth; box.classList.add("pop"); }
   }
 
   /* ---- events ---- */
   $("kindSeg").addEventListener("click", function(e){
     var b = e.target.closest("button"); if(!b || b.dataset.kind===state.kind) return;
-    state.kind = b.dataset.kind; state.rateEdited = false; layout();
+    state.kind = b.dataset.kind; state.rateEdited = false; layout(true);
   });
   $("termChips").addEventListener("click", function(e){
     var b = e.target.closest("button"); if(!b) return;
     if(b.dataset.large){ state.largeOpen = !state.largeOpen; buildTerms(); return; }
     if(state.largeIdx<0 && +b.dataset.i===state.termIdx[state.kind]) return;
     state.termIdx[state.kind] = +b.dataset.i; state.largeIdx = -1; state.rateEdited = false;
-    buildTerms(); syncModeSeg(); refreshRate(); calc();
+    buildTerms(); syncModeSeg(); refreshRate(); calc(true);
   });
   $("largeToggle").addEventListener("click", function(){
     state.largeOpen = !state.largeOpen;
@@ -641,18 +652,18 @@
   $("largeRow").addEventListener("click", function(e){
     var b = e.target.closest("button"); if(!b || +b.dataset.i===state.largeIdx) return;
     state.largeIdx = +b.dataset.i; state.rateEdited = false;
-    buildTerms(); syncModeSeg(); refreshRate(); calc();
+    buildTerms(); syncModeSeg(); refreshRate(); calc(true);
   });
   $("monthsRow").addEventListener("click", function(e){
     var b = e.target.closest("button"); if(!b) return;
-    state.months = +b.dataset.m; buildMonths(); calc();
+    state.months = +b.dataset.m; buildMonths(); calc(true);
   });
   $("modeSeg").addEventListener("click", function(e){
     var b = e.target.closest("button"); if(!b || b.disabled) return;
     modeBeforeLarge = null;
     if(b.dataset.mode===state.mode) return;
     state.mode = b.dataset.mode; state.rateEdited = false;
-    syncModeSeg(); refreshRate(); calc();
+    syncModeSeg(); refreshRate(); calc(true);
   });
   $("methodSeg").addEventListener("click", function(e){
     var b = e.target.closest("button"); if(!b) return;
@@ -661,11 +672,11 @@
       x.setAttribute("aria-pressed", String(x===b));
     });
     syncAmountMode();
-    calc();
+    calc(true);
   });
   $("amtQuick").addEventListener("click", function(e){
     var b = e.target.closest("button"); if(!b) return;
-    principalEl.value = (+b.dataset.amt).toLocaleString("zh-TW"); calc();
+    principalEl.value = (+b.dataset.amt).toLocaleString("zh-TW"); calc(true);
   });
   principalEl.addEventListener("input", function(){
     var digits = principalEl.value.replace(/[^0-9]/g,"").slice(0,12);
@@ -673,10 +684,10 @@
     calc();
   });
   rateEl.addEventListener("input", function(){ state.rateEdited = true; calc(); });
-  dateEl.addEventListener("change", calc);
-  cancelEl.addEventListener("change", calcEarly);
+  dateEl.addEventListener("change", function(){ calc(true); });
+  cancelEl.addEventListener("change", function(){ calcEarly(true); });
   $("clearBtn").addEventListener("click", function(){
-    principalEl.value = ""; calc();
+    principalEl.value = ""; calc(true);
   });
 
   /* ---- rate table ---- */
@@ -705,7 +716,7 @@
   dateEl.value = now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
   cancelEl.value = dateEl.value;
   principalEl.value = "1,000,000";
-  layout();
+  layout(true);
 })();
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}</script>
