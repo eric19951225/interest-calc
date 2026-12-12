@@ -54,6 +54,7 @@
   .seg.small{border-radius:999px;padding:3px;gap:3px}
   .seg.small button{flex:none;min-height:30px;padding:3px 12px;border-radius:999px;font-size:.84rem}
   .seg.small button:disabled{cursor:default}
+  #methodSeg button{padding:3px 10px}
 
   /* 期別矮格 */
   .terms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.3fr);gap:6px}
@@ -151,7 +152,7 @@
         <button type="button" class="clearx" id="clearBtn" aria-label="清除金額" hidden>✕</button>
       </div>
       <div class="inlinerow" style="margin-top:6px">
-        <p class="label">本金</p>
+        <p class="label" id="principalLabel">本金</p>
         <div class="quick" id="amtQuick">
           <button type="button" data-amt="100000">10萬</button>
           <button type="button" data-amt="500000">50萬</button>
@@ -193,6 +194,7 @@
         <div class="seg small" id="methodSeg" role="group" aria-label="計息方式">
           <button type="button" data-method="compound" aria-pressed="true">整存整付</button>
           <button type="button" data-method="simple" aria-pressed="false">存本取息</button>
+          <button type="button" data-method="installment" aria-pressed="false">零存整付</button>
         </div>
       </div>
     </div>
@@ -225,7 +227,7 @@
         </div>
       </div>
       <div id="earlyResult" aria-live="polite"></div>
-      <p class="src">依實際存期對應期別之定期存款牌告利率八折單利計息，未滿一個月不計息；存本取息已領利息須扣回。試算僅供參考，實際金額以本社規定及系統計算為準。</p>
+      <p class="src">依實際存期對應期別之定期存款牌告利率八折單利計息，未滿一個月不計息；存本取息已領利息須扣回，零存整付按已存入期數逐筆計息。試算僅供參考，實際金額以本社規定及系統計算為準。</p>
     </div>
   </details>
 
@@ -288,7 +290,8 @@
   };
   /* termIdx: 一般期別索引；largeIdx: -1=未選大額，0..2=大額級距 */
   var state = { kind:"term", termIdx:{term:4, saving:0}, largeIdx:-1, largeOpen:false,
-                months:12, mode:"floating", method:"compound", rateEdited:false };
+                months:12, mode:"floating", method:"compound", rateEdited:false,
+                amtMode:"lump", savedAmt:{lump:"1,000,000", monthly:"10,000"} };
 
   var $ = function(id){ return document.getElementById(id); };
   var principalEl=$("principal"), rateEl=$("rate"), dateEl=$("startDate"), cancelEl=$("cancelDate");
@@ -298,6 +301,25 @@
   function parseNum(s){ var v=parseFloat(String(s).replace(/[^0-9.]/g,"")); return isNaN(v)?0:v; }
   function currentTerm(){
     return state.largeIdx>=0 ? LARGE[state.largeIdx] : TERMS[state.kind][state.termIdx[state.kind]];
+  }
+  function isInstallment(){ return state.kind==="saving" && state.method==="installment"; }
+  var QUICK = {
+    lump:    [[100000,"10萬"],[500000,"50萬"],[1000000,"100萬"],[5000000,"500萬"],[10000000,"1,000萬"]],
+    monthly: [[5000,"5千"],[10000,"1萬"],[20000,"2萬"],[30000,"3萬"],[50000,"5萬"]]
+  };
+  function syncAmountMode(){
+    var want = isInstallment() ? "monthly" : "lump";
+    if(state.amtMode === want) return;
+    state.savedAmt[state.amtMode] = principalEl.value;
+    state.amtMode = want;
+    principalEl.value = state.savedAmt[want];
+    var monthly = want==="monthly";
+    $("principalLabel").textContent = monthly ? "每月存入" : "本金";
+    principalEl.placeholder = monthly ? "10,000" : "1,000,000";
+    principalEl.setAttribute("aria-label", monthly ? "每月存入金額（新台幣）" : "本金（新台幣）");
+    $("amtQuick").innerHTML = QUICK[want].map(function(q){
+      return '<button type="button" data-amt="'+q[0]+'">'+q[1]+'</button>';
+    }).join("");
   }
   function boardRate(){
     var t=currentTerm();
@@ -373,6 +395,7 @@
     buildTerms();
     syncModeSeg();
     refreshRate();
+    syncAmountMode();
     calc();
   }
 
@@ -409,7 +432,7 @@
     var warn = $("warn"); warn.hidden = true;
 
     var t = currentTerm();
-    if(t.min && P>0 && P < t.min){
+    if(t.min && !isInstallment() && P>0 && P < t.min){
       warn.textContent = "提醒：此大額利率需本金達 NT$ "+fmt(t.min)+"，目前金額未達門檻。";
       warn.hidden = false;
     }
@@ -417,18 +440,23 @@
     if(P<=0 || rate<=0){
       $("rInterest").textContent = "—";
       $("rTotal").textContent = "—";
-      $("detail").textContent = P<=0 ? "輸入金額後自動試算" : "請確認年利率";
+      $("detail").textContent = P<=0 ? (isInstallment() ? "輸入每月存入金額後自動試算" : "輸入金額後自動試算") : "請確認年利率";
       maturityInterestR = null;
       calcEarly();
       return;
     }
 
-    var interest, desc;
+    var interest, desc, principalTotal = P;
     var start = dateEl.value ? new Date(dateEl.value+"T00:00:00") : null;
     var m = state.months;
     var kindName = state.kind==="term" ? "定期存款" : "定期儲蓄存款";
     var modeName = state.mode==="fixed" ? "固定" : "機動";
-    if(state.kind==="saving" && state.method==="compound"){
+    if(isInstallment()){
+      var i = rate/100/12;
+      interest = P * ((Math.pow(1+i, m) - 1) / i) - P * m;
+      principalTotal = P * m;
+      desc = kindName+"・"+t.label+"・"+modeName+rate.toFixed(3)+"%・零存整付月複利，每月存入 NT$ "+fmt(P)+"，共存入 NT$ "+fmt(principalTotal);
+    } else if(state.kind==="saving" && state.method==="compound"){
       interest = P * (Math.pow(1 + rate/100/12, m) - 1);
       desc = kindName+"・"+t.label+(t.months.length>1?"（"+m+" 個月）":"")+"・"+modeName+rate.toFixed(3)+"%・整存整付月複利";
     } else {
@@ -442,12 +470,12 @@
     var interestR = Math.round(interest);
     maturityInterestR = interestR;
     $("rInterest").textContent = fmt(interestR);
-    $("rTotal").textContent = "NT$ " + fmt(P + interestR);
+    $("rTotal").textContent = "NT$ " + fmt(principalTotal + interestR);
 
     /* 存本取息以每月利息為單筆判斷，其餘以到期利息為單筆 */
     var isMonthly = state.kind==="saving" && state.method==="simple";
     var tx = taxInfo(isMonthly ? P*rate/100/12 : interestR, isMonthly ? m : 1);
-    var netTotal = P + interestR - tx.tax - tx.nhi;
+    var netTotal = principalTotal + interestR - tx.tax - tx.nhi;
     var taxLine = (tx.tax + tx.nhi === 0)
       ? (isMonthly ? "每月利息" : "利息") + "未達2萬免扣稅"
       : "扣" + taxParts(tx).join("、") + "，稅後約領 <b>NT$ " + fmt(netTotal) + "</b>";
@@ -484,7 +512,7 @@
     var cancel = cancelEl.value ? new Date(cancelEl.value+"T00:00:00") : null;
     function msg(html){ box.innerHTML = '<p class="earlyMsg">'+html+"</p>"; }
 
-    if(P<=0){ msg("先輸入本金，再選解約日試算。"); return; }
+    if(P<=0){ msg(isInstallment() ? "先輸入每月存入金額，再選解約日試算。" : "先輸入本金，再選解約日試算。"); return; }
     if(rate<=0){ msg("請先確認上方年利率。"); return; }
     if(!start || !cancel){ msg("請確認存入日與解約日。"); return; }
     if(cancel<=start){
@@ -515,12 +543,20 @@
     var br = earlyBracket(fm);
     var modeName = state.mode==="fixed" ? "固定" : "機動";
     var interestR = 0, rateHtml;
+    /* 零存整付：首期於存入日存入，其後每月一期，解約時已存入 fm+1 期 */
+    var inst = isInstallment(), deposits = inst ? fm + 1 : 0;
+    var principalTotal = inst ? P * deposits : P;
     if(!br){
       rateHtml = "不計息<small>未滿一個月</small>";
     } else {
       var board = TERMS.term[br.idx][state.mode];
       var eff = board * 0.8;
-      interestR = Math.round(P * eff/100 * (fm/12 + remDays/365));
+      if(inst){
+        var sumMonths = deposits * fm - deposits * (deposits - 1) / 2;
+        interestR = Math.round(P * eff/100 * (sumMonths/12 + deposits * remDays/365));
+      } else {
+        interestR = Math.round(P * eff/100 * (fm/12 + remDays/365));
+      }
       rateHtml = eff.toFixed(3)+"%<small>"+br.label+"牌告 "+board.toFixed(3)+"%（"+modeName+"）× 8折</small>";
     }
 
@@ -536,14 +572,15 @@
     var earlyTaxHtml = (etx.tax + etx.nhi === 0)
       ? '<p class="earlyTax">打折後利息未達 NT$ 20,000，免扣所得稅與二代健保。</p>'
       : '<p class="earlyTax">扣' + taxParts(etx).join("、") + '後，約領 <b>NT$ '
-        + fmt(P + interestR - paidR - etx.tax - etx.nhi) + '</b>（估）</p>';
+        + fmt(principalTotal + interestR - paidR - etx.tax - etx.nhi) + '</b>（估）</p>';
 
     box.innerHTML =
         '<div class="erow"><span class="k">實際存期</span><span class="v">'+period+"</span></div>"
+      + (inst ? '<div class="erow"><span class="k">已存入</span><span class="v">'+deposits+" 期・NT$ "+fmt(principalTotal)+"</span></div>" : "")
       + '<div class="erow"><span class="k">適用利率</span><span class="v">'+rateHtml+"</span></div>"
       + '<div class="erow"><span class="k">打折後利息</span><span class="v">NT$ '+fmt(interestR)+"</span></div>"
       + paidRow
-      + '<div class="erow total"><span class="k">應領金額</span><span class="v">NT$ '+fmt(P + interestR - paidR)+"</span></div>"
+      + '<div class="erow total"><span class="k">應領金額</span><span class="v">NT$ '+fmt(principalTotal + interestR - paidR)+"</span></div>"
       + earlyTaxHtml;
   }
 
@@ -585,6 +622,7 @@
     document.querySelectorAll("#methodSeg button").forEach(function(x){
       x.setAttribute("aria-pressed", String(x===b));
     });
+    syncAmountMode();
     calc();
   });
   $("amtQuick").addEventListener("click", function(e){
