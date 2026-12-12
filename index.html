@@ -16,18 +16,18 @@
   button,input{font:inherit}
   button{cursor:pointer}
   [hidden]{display:none!important}
-  .wrap{max-width:580px;margin:0 auto;padding:0 12px calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .wrap{max-width:580px;margin:0 auto;padding:0 12px calc(74px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 
-  header{background:#065f31;color:#fff;margin:0 -12px;padding:8px 16px 7px;border-bottom:3px solid #f62425;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-  header h1{margin:0;font-size:1.15rem;letter-spacing:.14em;font-weight:800;line-height:1.25}
-  header p{margin:0;font-size:.78rem;color:#cfe8d8;letter-spacing:.04em}
+  header{background:#065f31;color:#fff;margin:0 -12px;padding:6px 16px 5px;border-bottom:3px solid #f62425;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  header h1{margin:0;font-size:1.05rem;letter-spacing:.14em;font-weight:800;line-height:1.25}
+  header p{margin:0;font-size:.74rem;color:#cfe8d8;letter-spacing:.04em}
 
-  .card{background:#fff;border-radius:14px;box-shadow:0 2px 14px rgba(6,60,35,.09);padding:10px 14px;margin-top:8px}
-  .field{margin-bottom:8px}
+  .card{background:#fff;border-radius:14px;box-shadow:0 2px 14px rgba(6,60,35,.09);padding:8px 12px;margin-top:6px}
+  .field{margin-bottom:6px}
   .field:last-child{margin-bottom:0}
-  .label{font-size:.8rem;font-weight:700;color:#065f31;letter-spacing:.08em;margin:0 0 4px;line-height:1.3}
+  .label{font-size:.78rem;font-weight:700;color:#065f31;letter-spacing:.08em;margin:0 0 3px;line-height:1.25}
   .label .hint{font-weight:400;color:#8a968d;letter-spacing:0}
-  .labelrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+  .labelrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:3px}
   .labelrow .label{margin:0}
   .inlinerow{display:flex;align-items:center;gap:10px}
   .inlinerow .label{margin:0;white-space:nowrap}
@@ -37,43 +37,43 @@
   .money{display:flex;align-items:center;border:1.5px solid #cfddd3;border-radius:12px;padding:0 8px 0 14px;background:#fbfdfb}
   .money:focus-within{border-color:#065f31;box-shadow:0 0 0 3px rgba(6,95,49,.14)}
   .money .cur{font-weight:700;color:#065f31;margin-right:8px;white-space:nowrap}
-  .money input{flex:1;min-width:0;border:0;background:transparent;outline:0;font-size:1.35rem;font-weight:800;padding:6px 0;color:#14301f;font-variant-numeric:tabular-nums}
+  .money input{flex:1;min-width:0;border:0;background:transparent;outline:0;font-size:1.25rem;font-weight:800;padding:4px 0;color:#14301f;font-variant-numeric:tabular-nums}
   .money .unit{color:#8a968d;font-size:.9rem;margin-right:2px}
-  .clearx{flex:none;width:32px;height:32px;border:0;border-radius:50%;background:#e9f1ec;color:#41604d;font-size:1.05rem;line-height:1;display:grid;place-items:center}
+  .clearx{flex:none;width:28px;height:28px;border:0;border-radius:50%;background:#e9f1ec;color:#41604d;font-size:1.05rem;line-height:1;display:grid;place-items:center}
   .clearx:active{transform:scale(.94);background:#dbe9df}
-  .quick{display:flex;gap:6px;margin-top:6px}
-  .quick button{flex:1;border:1px solid #e0e9e2;background:#f4f8f5;border-radius:9px;min-height:32px;padding:3px 2px;font-size:.82rem;font-weight:600;color:#41604d;white-space:nowrap}
+  .quick{display:flex;gap:5px;margin-top:5px}
+  .quick button{flex:1;border:1px solid #e0e9e2;background:#f4f8f5;border-radius:9px;min-height:29px;padding:2px;font-size:.8rem;font-weight:600;color:#41604d;white-space:nowrap}
   .quick button:active{transform:scale(.97);background:#e4efe7}
   .warn{margin:6px 0 0;font-size:.85rem;color:#c1121f;font-weight:600;line-height:1.5}
 
   /* 分段切換 */
   .seg{display:flex;background:#e9f1ec;border-radius:11px;padding:3px;gap:3px}
-  .seg button{flex:1;border:0;background:transparent;border-radius:8px;min-height:38px;padding:5px 4px;font-size:.95rem;font-weight:600;color:#41604d;transition:background .15s,color .15s,transform .1s}
+  .seg button{flex:1;border:0;background:transparent;border-radius:8px;min-height:34px;padding:4px;font-size:.93rem;font-weight:600;color:#41604d;transition:background .15s,color .15s,transform .1s}
   .seg button:active{transform:scale(.98)}
   .seg button[aria-pressed="true"]{background:#065f31;color:#fff;box-shadow:0 2px 6px rgba(6,95,49,.3)}
   .seg.small{border-radius:999px;padding:3px;gap:3px}
-  .seg.small button{flex:none;min-height:30px;padding:3px 12px;border-radius:999px;font-size:.84rem}
+  .seg.small button{flex:none;min-height:27px;padding:2px 11px;border-radius:999px;font-size:.82rem}
   .seg.small button:disabled{cursor:default}
-  #methodSeg button{padding:3px 10px}
+  #methodSeg button{padding:2px 8px}
 
   /* 期別矮格 */
-  .terms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.3fr);gap:6px}
-  .terms button{border:1.5px solid #cfddd3;background:#fff;border-radius:9px;min-height:36px;padding:4px 2px;font-size:.9rem;font-weight:600;color:#2c4636;white-space:nowrap;transition:background .15s,color .15s,transform .1s}
+  .terms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.3fr);gap:5px}
+  .terms button{border:1.5px solid #cfddd3;background:#fff;border-radius:9px;min-height:32px;padding:3px 2px;font-size:.88rem;font-weight:600;color:#2c4636;white-space:nowrap;transition:background .15s,color .15s,transform .1s}
   .terms button:active{transform:scale(.97)}
   .terms button.largeChip{border-style:dashed;border-color:#b9cec0;color:#41604d;font-size:.8rem;padding:4px 0}
   .terms button.largeChip.on{font-size:.72rem;letter-spacing:-.02em}
   .terms button[aria-pressed="true"]{background:#065f31;border-color:#065f31;color:#fff}
-  .largeToggle{width:100%;margin-top:6px;border:1.5px dashed #b9cec0;background:#fbfdfb;border-radius:9px;min-height:34px;font-size:.86rem;font-weight:600;color:#41604d;display:flex;align-items:center;justify-content:center;gap:6px}
+  .largeToggle{width:100%;margin-top:5px;border:1.5px dashed #b9cec0;background:#fbfdfb;border-radius:9px;min-height:30px;font-size:.84rem;font-weight:600;color:#41604d;display:flex;align-items:center;justify-content:center;gap:6px}
   .largeToggle .chev{transition:transform .2s;color:#8a968d}
   .largeToggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
   .largeToggle.on{border-style:solid;border-color:#065f31;color:#065f31;background:#eef6f1}
-  .largeRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
-  .largeRow button{border:1.5px solid #cfddd3;background:#fff;border-radius:9px;min-height:36px;padding:4px 2px;font-size:.88rem;font-weight:600;color:#2c4636;white-space:nowrap}
+  .largeRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:5px}
+  .largeRow button{border:1.5px solid #cfddd3;background:#fff;border-radius:9px;min-height:32px;padding:3px 2px;font-size:.86rem;font-weight:600;color:#2c4636;white-space:nowrap}
   .largeRow button:active{transform:scale(.97)}
   .largeRow button[aria-pressed="true"]{background:#065f31;border-color:#065f31;color:#fff}
-  .months{display:flex;gap:6px;margin-top:6px;align-items:center}
+  .months{display:flex;gap:5px;margin-top:5px;align-items:center}
   .months .mtag{font-size:.8rem;color:#8a968d;font-weight:600;white-space:nowrap}
-  .months button{flex:1;border:1.5px solid #cfddd3;background:#fff;border-radius:999px;min-height:32px;font-size:.86rem;font-weight:600;color:#2c4636}
+  .months button{flex:1;border:1.5px solid #cfddd3;background:#fff;border-radius:999px;min-height:29px;font-size:.84rem;font-weight:600;color:#2c4636}
   .months button[aria-pressed="true"]{background:#065f31;border-color:#065f31;color:#fff}
 
   /* 次要設定：年利率＋存入日 */
@@ -82,11 +82,11 @@
   .row2 .label{white-space:nowrap}
   .plain{display:flex;align-items:center;border:1.5px solid #cfddd3;border-radius:11px;padding:0 11px;background:#fbfdfb}
   .plain:focus-within{border-color:#065f31;box-shadow:0 0 0 3px rgba(6,95,49,.14)}
-  .plain input{flex:1;min-width:0;width:100%;border:0;background:transparent;outline:0;font-size:.98rem;font-weight:600;padding:7px 0;color:#14301f;font-variant-numeric:tabular-nums}
+  .plain input{flex:1;min-width:0;width:100%;border:0;background:transparent;outline:0;font-size:.94rem;font-weight:600;padding:5px 0;color:#14301f;font-variant-numeric:tabular-nums}
   .plain .unit{color:#8a968d;font-size:.85rem;white-space:nowrap}
 
   /* 結果說明：併入主卡底部，省一張卡的高度 */
-  .detail{border-top:1px dashed #d7e5db;padding-top:7px;margin-top:9px;font-size:.83rem;line-height:1.5;color:#41604d}
+  .detail{border-top:1px dashed #d7e5db;padding-top:6px;margin-top:7px;font-size:.8rem;line-height:1.45;color:#41604d}
   .detail b{color:#14301f}
   .detail .tax{font-size:.8rem}
   .detail .tax b{color:#065f31}
@@ -96,7 +96,7 @@
 
   /* 牌告一覽 */
   details.card{padding:0;overflow:hidden}
-  details summary{list-style:none;cursor:pointer;padding:11px 14px;font-weight:700;color:#065f31;font-size:.95rem;display:flex;justify-content:space-between;align-items:center;min-height:44px}
+  details summary{list-style:none;cursor:pointer;padding:8px 14px;font-weight:700;color:#065f31;font-size:.92rem;display:flex;justify-content:space-between;align-items:center;min-height:38px}
   details summary::-webkit-details-marker{display:none}
   details summary::after{content:"▾";color:#8a968d;transition:transform .2s}
   details[open] summary::after{transform:rotate(180deg)}
@@ -124,16 +124,16 @@
   .earlyTax b{color:#065f31}
   .src{font-size:.8rem;color:#8a968d;line-height:1.6;margin:12px 0 0}
   .src a{color:#065f31;font-weight:600}
-  footer{text-align:center;font-size:.72rem;color:#9aa79e;margin-top:20px;letter-spacing:.03em;line-height:1.7}
+  footer{text-align:center;font-size:.72rem;color:#9aa79e;margin-top:12px;letter-spacing:.03em;line-height:1.7}
 
   /* 底部固定結果條 */
   .resultbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#065f31;color:#fff;border-top:3px solid #f62425;box-shadow:0 -4px 18px rgba(6,60,35,.25);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
-  .resultbar .inner{max-width:580px;margin:0 auto;padding:7px 16px 9px;display:flex;align-items:center;justify-content:space-between;gap:14px}
-  .resultbar .blabel{font-size:.72rem;letter-spacing:.1em;color:#b9dcc6;font-weight:700}
-  .resultbar .binterest{font-size:1.4rem;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .resultbar .inner{max-width:580px;margin:0 auto;padding:6px 16px 7px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+  .resultbar .blabel{font-size:.68rem;letter-spacing:.1em;color:#b9dcc6;font-weight:700}
+  .resultbar .binterest{font-size:1.3rem;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
   .resultbar .binterest .cur{font-size:.85rem;font-weight:700;margin-right:5px;color:#b9dcc6}
   .resultbar .bright{text-align:right;min-width:0}
-  .resultbar .btotal{font-size:1.05rem;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .resultbar .btotal{font-size:1rem;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -151,7 +151,7 @@
         <span class="unit">元</span>
         <button type="button" class="clearx" id="clearBtn" aria-label="清除金額" hidden>✕</button>
       </div>
-      <div class="inlinerow" style="margin-top:6px">
+      <div class="inlinerow" style="margin-top:5px">
         <p class="label" id="principalLabel">本金</p>
         <div class="quick" id="amtQuick">
           <button type="button" data-amt="100000">10萬</button>
