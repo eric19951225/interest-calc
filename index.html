@@ -258,6 +258,7 @@
   /* 淡水信用合作社牌告利率（年息 %），生效日 115/08/15
      來源：https://tsc.scu.org.tw/tscm042.shtml */
   var DEMAND = [
+    {id:"checking",name:"支票存款", rate:null},
     {id:"demand",  name:"活期存款", rate:0.585},
     {id:"savingD", name:"活期儲蓄", rate:0.645},
     {id:"salary",  name:"薪資轉帳", rate:0.875},
@@ -432,8 +433,10 @@
     var warn = $("warn"); warn.hidden = true;
 
     var t = currentTerm();
-    if(t.min && !isInstallment() && P>0 && P < t.min){
-      warn.textContent = "提醒：此大額利率需本金達 NT$ "+fmt(t.min)+"，目前金額未達門檻。";
+    if(t.min && P>0 && P < t.min){
+      warn.textContent = isInstallment()
+        ? "提醒：此大額利率需每月存入達 NT$ "+fmt(t.min)+"，目前每月金額未達門檻。"
+        : "提醒：此大額利率需本金達 NT$ "+fmt(t.min)+"，目前金額未達門檻。";
       warn.hidden = false;
     }
 
@@ -452,8 +455,10 @@
     var kindName = state.kind==="term" ? "定期存款" : "定期儲蓄存款";
     var modeName = state.mode==="fixed" ? "固定" : "機動";
     if(isInstallment()){
+      /* 首期於開戶當天存入，其後每月一期，共 m 期，到期為存入日後 m 個月：
+         每期計息月數為 m、m-1、…、1（期初年金），故乘 (1+i) */
       var i = rate/100/12;
-      interest = P * ((Math.pow(1+i, m) - 1) / i) - P * m;
+      interest = P * (1+i) * ((Math.pow(1+i, m) - 1) / i) - P * m;
       principalTotal = P * m;
       desc = kindName+"・"+t.label+"・"+modeName+rate.toFixed(3)+"%・零存整付月複利，每月存入 NT$ "+fmt(P)+"，共存入 NT$ "+fmt(principalTotal);
     } else if(state.kind==="saving" && state.method==="compound"){
@@ -651,8 +656,8 @@
     return "<tr><td>"+t.label+"</td><td>—</td><td>"+t.floating.toFixed(3)+"</td></tr>";
   }).join("");
   $("rateTable").innerHTML =
-    '<p class="tbltitle">活期存款（年息 %）</p><table>'
-    + DEMAND.map(function(d){ return "<tr><td>"+d.name+"</td><td>"+d.rate.toFixed(3)+"</td></tr>"; }).join("")
+    '<p class="tbltitle">支票與活期存款（年息 %）</p><table>'
+    + DEMAND.map(function(d){ return "<tr><td>"+d.name+"</td><td>"+(d.rate==null?"不計息":d.rate.toFixed(3))+"</td></tr>"; }).join("")
     + '</table>'
     + '<p class="tbltitle">定期存款（年息 %）</p><table><tr><th>期別</th><th>固定</th><th>機動</th></tr>'
     + termRows(TERMS.term) + largeRows + '</table>'
