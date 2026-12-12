@@ -12,18 +12,30 @@
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html{font-size:16px}
-  body{margin:0;background:#f4f6f4;color:#1c2a21;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif}
+  body{margin:0;background:#f7f3ea;color:#1c2a21;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif}
+  /* 淡水夕陽背景層（比照分行工具）：固定在畫面後方，只用淡色，不擋內容、不佔高度 */
+  .sunset-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+    background:radial-gradient(900px 480px at 82% 108%,rgba(246,146,60,.30),rgba(246,146,60,0) 62%),linear-gradient(180deg,#f4f8f5 0%,#f9f3ea 52%,#fde9d2 100%)}
+  .sunset-scene{position:absolute;left:0;bottom:0;width:100%;height:min(36vh,320px);display:block}
+  .sunset-scene .sun{fill:rgba(245,154,78,.55)}
+  .sunset-scene .glow{fill:rgba(246,146,60,.20)}
+  .sunset-scene .mtn{fill:rgba(6,95,49,.11)}
+  .sunset-scene .shore{fill:rgba(4,74,38,.15)}
+  .sunset-scene .bridge{stroke:rgba(160,74,52,.34);fill:none;stroke-linecap:round}
+  .sunset-scene .water{stroke:rgba(232,130,60,.42);fill:none;stroke-linecap:round}
+  .sunset-scene .bird{stroke:rgba(85,104,92,.45);fill:none;stroke-linecap:round}
   button,input{font:inherit}
   button{cursor:pointer}
   [hidden]{display:none!important}
   :root{--sp-field:clamp(6px,1.2vh,12px);--sp-card:clamp(6px,1.15vh,11px);--sp-cardpad:clamp(8px,1.45vh,15px);--sp-label:clamp(3px,.6vh,6px);--sp-chip:clamp(5px,.9vh,8px)}
-  .wrap{max-width:580px;margin:0 auto;padding:0 12px calc(74px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .wrap{position:relative;z-index:1;max-width:580px;margin:0 auto;padding:0 12px calc(74px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 
-  header{background:#065f31;color:#fff;margin:0 -12px;padding:clamp(6px,1.1vh,11px) 16px clamp(5px,.95vh,9px);border-bottom:3px solid #f62425;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  /* 標題橫幅：深綠漸層＋右下夕陽餘暉，高度與原來相同 */
+  header{background:radial-gradient(340px 170px at 96% 130%,rgba(246,146,60,.45),rgba(246,36,37,.14) 48%,rgba(246,36,37,0) 72%),linear-gradient(135deg,#065f31 0%,#044a26 100%);color:#fff;margin:0 -12px;padding:clamp(6px,1.1vh,11px) 16px clamp(5px,.95vh,9px);border-bottom:3px solid #f62425;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
   header h1{margin:0;font-size:1.05rem;letter-spacing:.14em;font-weight:800;line-height:1.25}
   header p{margin:0;font-size:.74rem;color:#cfe8d8;letter-spacing:.04em}
 
-  .card{background:#fff;border-radius:14px;box-shadow:0 2px 14px rgba(6,60,35,.09);padding:var(--sp-cardpad) 14px;margin-top:var(--sp-card)}
+  .card{background:#fff;border-radius:16px;box-shadow:0 1px 2px rgba(6,95,49,.05),0 8px 24px rgba(6,95,49,.10);padding:var(--sp-cardpad) 14px;margin-top:var(--sp-card)}
   .field{margin-bottom:var(--sp-field)}
   .field:last-child{margin-bottom:0}
   .label{font-size:.78rem;font-weight:700;color:#065f31;letter-spacing:.08em;margin:0 0 var(--sp-label);line-height:1.25}
@@ -125,10 +137,10 @@
   .earlyTax b{color:#065f31}
   .src{font-size:.8rem;color:#8a968d;line-height:1.6;margin:12px 0 0}
   .src a{color:#065f31;font-weight:600}
-  footer{text-align:center;font-size:clamp(9.5px,2.95vw,11.5px);color:#9aa79e;margin-top:clamp(12px,2vh,18px);letter-spacing:.02em;line-height:1.7;white-space:nowrap}
+  footer{text-align:center;font-size:min(.72rem,3.3vw);color:#68776c;margin-top:clamp(12px,2vh,18px);letter-spacing:.03em;line-height:1.7;white-space:nowrap}
 
   /* 底部固定結果條 */
-  .resultbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#065f31;color:#fff;border-top:3px solid #f62425;box-shadow:0 -4px 18px rgba(6,60,35,.25);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  .resultbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:radial-gradient(420px 200px at 98% -40%,rgba(246,146,60,.28),rgba(246,146,60,0) 70%),linear-gradient(135deg,#065f31 0%,#044a26 100%);color:#fff;border-top:3px solid #f62425;box-shadow:0 -4px 18px rgba(6,60,35,.25);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
   .resultbar .inner{max-width:580px;margin:0 auto;padding:6px 16px 7px;display:flex;align-items:center;justify-content:space-between;gap:14px}
   .resultbar .blabel{font-size:.68rem;letter-spacing:.1em;color:#b9dcc6;font-weight:700}
   .resultbar .binterest{font-size:1.3rem;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -138,6 +150,26 @@
 </style>
 </head>
 <body>
+<div class="sunset-bg" aria-hidden="true">
+  <svg class="sunset-scene" viewBox="0 0 1440 320" preserveAspectRatio="xMaxYMax slice">
+    <circle class="glow" cx="1140" cy="215" r="150"/>
+    <circle class="sun" cx="1140" cy="215" r="64"/>
+    <path class="bird" stroke-width="2.4" d="M1236 84 q7 -7 14 0 q7 -7 14 0"/>
+    <path class="bird" stroke-width="2" d="M1308 58 q6 -6 12 0 q6 -6 12 0"/>
+    <path class="mtn" d="M0 320 L0 252 C160 224 300 158 500 178 C680 196 800 246 980 252 C1140 258 1300 244 1440 252 L1440 320 Z"/>
+    <path class="shore" d="M0 320 L0 296 C240 284 520 300 820 292 C1080 285 1280 296 1440 290 L1440 320 Z"/>
+    <g class="bridge">
+      <path stroke-width="4" d="M990 282 L1440 282"/>
+      <path stroke-width="5" d="M1215 282 L1155 168"/>
+      <path stroke-width="1.6" d="M1155 168 L1020 282 M1155 168 L1085 282 M1155 168 L1270 282 M1155 168 L1340 282 M1155 168 L1410 282"/>
+    </g>
+    <g class="water" stroke-width="3">
+      <path d="M1064 294 L1216 294"/>
+      <path d="M1088 305 L1192 305"/>
+      <path d="M1110 315 L1170 315"/>
+    </g>
+  </svg>
+</div>
 <div class="wrap">
   <header>
     <h1>淡信利息試算</h1>
