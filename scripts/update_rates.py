@@ -82,6 +82,7 @@ def js_block(effective, demand, term, saving):
         f"  /* 淡水信用合作社牌告利率（年息 %），生效日 {effective}",
         f"     來源：{URL} */",
         "  var DEMAND = [",
+        '    {id:"checking",name:"支票存款", rate:null},',
         f'    {{id:"demand",  name:"活期存款", rate:{demand["活期存款"]:.3f}}},',
         f'    {{id:"savingD", name:"活期儲蓄", rate:{demand["活期儲蓄存款"]:.3f}}},',
         f'    {{id:"salary",  name:"薪資轉帳", rate:{demand["薪資轉帳優惠利率"]:.3f}}},',
