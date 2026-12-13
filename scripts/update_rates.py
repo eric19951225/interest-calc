@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""每天抓淡水信用合作社牌告利率並更新 index.html（含最後同步日期，無異動也更新）；失敗不寫檔。"""
+"""每天抓淡水信用合作社牌告利率並更新 index.html（含資料更新日期，無異動也更新）；失敗不寫檔。"""
 import html as htmlmod
 import pathlib
 import re
@@ -127,12 +127,12 @@ def main():
     new = pattern.sub(lambda _: js_block(effective, demand, term, saving), old, count=1)
     new = re.sub(r"利率生效：[^・<]+", f"利率生效：{effective}", new, count=1)
     today = datetime.now(timezone(timedelta(hours=8))).strftime("%Y/%m/%d")
-    new = re.sub(r"最後同步：\d{4}/\d{2}/\d{2}", f"最後同步：{today}", new, count=1)
+    new = re.sub(r"資料更新：\d{4}/\d{2}/\d{2}", f"資料更新：{today}", new, count=1)
     if new == old:
-        print(f"無異動（生效日 {effective}，最後同步 {today}），不寫檔")
+        print(f"無異動（生效日 {effective}，資料更新 {today}），不寫檔")
         return 0
     INDEX.write_text(new, encoding="utf-8")
-    print(f"已更新（生效日 {effective}，最後同步 {today}）")
+    print(f"已更新（生效日 {effective}，資料更新 {today}）")
     return 0
 
 
