@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
 <link rel="manifest" href="manifest.json?v=2" />
-<link rel="icon" href="icon-192.png?v=2" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2" />
 <link rel="apple-touch-icon" href="icon-192.png?v=2" />
 <meta name="theme-color" content="#065f31" />
 <title>淡信利息試算</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html{font-size:16px}
-  body{margin:0;background:#f7f3ea;color:#1c2a21;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif}
+  body{margin:0;overflow-x:clip;background:#f7f3ea;color:#1c2a21;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif}
   /* 淡水夕陽背景層（比照分行工具）：固定在畫面後方，只用淡色，不擋內容、不佔高度 */
   .sunset-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
     background:radial-gradient(900px 480px at 82% 108%,rgba(246,146,60,.30),rgba(246,146,60,0) 62%),linear-gradient(180deg,#f4f8f5 0%,#f9f3ea 52%,#fde9d2 100%)}
@@ -28,109 +28,137 @@
   button{cursor:pointer;touch-action:manipulation}
   [hidden]{display:none!important}
   :root{--sp-field:clamp(6px,1.2vh,12px);--sp-card:clamp(6px,1.15vh,11px);--sp-cardpad:clamp(8px,1.45vh,15px);--sp-label:clamp(3px,.6vh,6px);--sp-chip:clamp(5px,.9vh,8px)}
-  .wrap{position:relative;z-index:1;max-width:580px;margin:0 auto;padding:0 12px calc(74px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  /* 高螢幕時頁尾推近底部（結果條上方），空白留作夕陽背景；內容較高時照常捲動 */
+  .wrap{position:relative;z-index:1;max-width:580px;margin:0 auto;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding:0 12px calc(var(--result-h,74px) + 10px)}
 
   /* 標題橫幅：深綠漸層＋右下夕陽餘暉，高度與原來相同 */
-  header{background:radial-gradient(340px 170px at 96% 130%,rgba(246,146,60,.45),rgba(246,36,37,.14) 48%,rgba(246,36,37,0) 72%),linear-gradient(135deg,#065f31 0%,#044a26 100%);color:#fff;margin:0 -12px;padding:clamp(6px,1.1vh,11px) 16px clamp(5px,.95vh,9px);border-bottom:3px solid #f62425;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  header{background:radial-gradient(340px 170px at 96% 130%,rgba(246,146,60,.45),rgba(246,36,37,.14) 48%,rgba(246,36,37,0) 72%),linear-gradient(135deg,#065f31 0%,#044a26 100%);color:#fff;margin:0 calc(50% - 50vw);padding:clamp(6px,1.1vh,11px) max(16px,calc(50vw - 278px)) clamp(5px,.95vh,9px);border-bottom:3px solid #f62425;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
   header h1{margin:0;font-size:1.05rem;letter-spacing:.14em;font-weight:800;line-height:1.25}
   header p{margin:0;font-size:.74rem;color:#cfe8d8;letter-spacing:.04em}
 
   .card{background:#fff;border-radius:16px;box-shadow:0 1px 2px rgba(6,95,49,.05),0 8px 24px rgba(6,95,49,.10);padding:var(--sp-cardpad) 14px;margin-top:var(--sp-card)}
   .field{margin-bottom:var(--sp-field)}
   .field:last-child{margin-bottom:0}
-  .label{font-size:.78rem;font-weight:700;color:#065f31;letter-spacing:.08em;margin:0 0 var(--sp-label);line-height:1.25}
-  .label .hint{font-weight:400;color:#8a968d;letter-spacing:0}
+  .label{display:block;font-size:.78rem;font-weight:700;color:#065f31;letter-spacing:.08em;margin:0 0 var(--sp-label);line-height:1.25}
   .labelrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:var(--sp-label)}
   .labelrow .label{margin:0}
   .inlinerow{display:flex;align-items:center;gap:12px}
   .inlinerow .label{margin:0;white-space:nowrap}
+  label.label[for]{cursor:pointer}
+  label.label[for="rate"]{cursor:default}
   .inlinerow .quick,.inlinerow .seg{flex:1;min-width:0;margin-top:0}
 
   /* 本金 */
-  .money{display:flex;align-items:center;border:1.5px solid #cfddd3;border-radius:12px;padding:0 8px 0 14px;background:#fbfdfb}
+  .money{display:flex;align-items:center;border:1.5px solid #cfddd3;border-radius:11px;padding:0 8px 0 14px;background:#fbfdfb}
   .money:focus-within{border-color:#065f31;box-shadow:0 0 0 3px rgba(6,95,49,.14)}
   .money .cur{font-weight:700;color:#065f31;margin-right:8px;white-space:nowrap}
   .money input{flex:1;min-width:0;border:0;background:transparent;outline:0;font-size:1.25rem;font-weight:800;padding:4px 0;color:#14301f;font-variant-numeric:tabular-nums}
-  .money .unit{color:#8a968d;font-size:.9rem;margin-right:2px}
-  .clearx{flex:none;width:28px;height:28px;border:0;border-radius:50%;background:#e9f1ec;color:#41604d;font-size:1.05rem;line-height:1;display:grid;place-items:center;transition:transform .12s ease,background-color .12s ease}
+  .money input::placeholder{color:#a8b5ab;font-size:1rem;font-weight:600}
+  .clearx{position:relative;flex:none;width:28px;height:28px;border:0;border-radius:50%;background:#e9f1ec;color:#41604d;font-size:1.05rem;line-height:1;display:grid;place-items:center;transition:transform .12s ease,background-color .12s ease}
+  .clearx::after{content:"";position:absolute;inset:-8px;border-radius:50%}
   .clearx:active{transform:scale(.96);background:#dbe9df}
+  /* 清除鈕預留位置：金額清空時只隱形不收起，版面不跳動 */
+  .clearx.is-hidden{visibility:hidden;pointer-events:none}
   .quick{display:flex;gap:7px;margin-top:var(--sp-chip)}
-  .quick button{flex:1;border:1px solid #e0e9e2;background:#f4f8f5;border-radius:9px;min-height:29px;padding:2px;font-size:.8rem;font-weight:600;color:#41604d;white-space:nowrap;transition:transform .12s ease,background-color .12s ease}
+  .quick button{flex:1;border:1.5px solid #d7e5db;background:#f4f8f5;border-radius:10px;min-height:29px;padding:2px;font-size:.8rem;font-weight:600;color:#41604d;white-space:nowrap;transition:transform .12s ease,background-color .12s ease}
   .quick button:active{transform:scale(.97);background:#e4efe7}
+  .quick button[aria-pressed="true"]{background:#065f31;border-color:#065f31;color:#fff;box-shadow:0 2px 6px rgba(6,95,49,.25)}
 
   /* 分段切換 */
   .seg{display:flex;background:#e9f1ec;border-radius:11px;padding:3px;gap:4px}
   .seg button{flex:1;border:0;background:transparent;border-radius:8px;min-height:34px;padding:4px;font-size:.93rem;font-weight:600;color:#41604d;transition:background-color .12s ease,color .12s ease,transform .12s ease}
   .seg button:active{transform:scale(.98)}
-  .seg button[aria-pressed="true"]{background:#065f31;color:#fff;box-shadow:0 2px 6px rgba(6,95,49,.3)}
-  .seg.small{border-radius:999px;padding:3px;gap:3px}
-  .seg.small button{flex:none;min-height:27px;padding:2px 11px;border-radius:999px;font-size:.82rem}
+  .seg button[aria-checked="true"]{background:#065f31;color:#fff;box-shadow:0 2px 6px rgba(6,95,49,.25)}
+  /* 固定／機動（與計息方式同款小切換）圓角跟種類、期別統一，不再用膠囊形 */
+  .seg.small{border-radius:11px;padding:3px;gap:3px}
+  .seg.small button{flex:none;min-height:27px;padding:2px 11px;border-radius:8px;font-size:.82rem}
   .seg.small button:disabled{cursor:default}
   #methodSeg button{padding:2px 8px}
 
   /* 期別矮格 */
-  .terms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.3fr);gap:var(--sp-chip)}
-  .terms button{border:1.5px solid #cfddd3;background:#fff;border-radius:9px;min-height:32px;padding:3px 2px;font-size:.88rem;font-weight:600;color:#2c4636;white-space:nowrap;transition:background-color .12s ease,color .12s ease,transform .12s ease}
+  .terms{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--sp-chip)}
+  .terms button{border:1.5px solid #d7e5db;background:#f4f8f5;border-radius:10px;min-height:32px;padding:3px 2px;font-size:.88rem;font-weight:600;color:#2c4636;white-space:nowrap;transition:background-color .12s ease,color .12s ease,transform .12s ease}
   .terms button:active{transform:scale(.97)}
-  .terms button.largeChip{border-style:dashed;border-color:#b9cec0;color:#41604d;font-size:.8rem;padding:4px 0}
-  .terms button.largeChip.on{font-size:.72rem;letter-spacing:-.02em}
-  .terms button[aria-pressed="true"]{background:#065f31;border-color:#065f31;color:#fff}
-  .largeToggle{width:100%;margin-top:var(--sp-chip);border:1.5px dashed #b9cec0;background:#fbfdfb;border-radius:9px;min-height:30px;font-size:.84rem;font-weight:600;color:#41604d;display:flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s ease,background-color .12s ease,border-color .12s ease,color .12s ease}
+  .terms button.largeChip{border-style:dashed;border-color:#b9cec0;color:#41604d;font-size:.70rem;letter-spacing:-.03em;padding:4px 0}
+  .terms button.largeChip .chev{font-size:.58rem;margin-left:1px}
+  @media (min-width:701px){.terms button.largeChip{font-size:.8rem}.terms button.largeChip.on{font-size:.72rem}.terms button.largeChip .chev{font-size:.72rem}}
+  .terms button.largeChip.on{font-size:.60rem;letter-spacing:-.05em}
+  .terms button[aria-checked="true"],.terms button.largeChip[aria-pressed="true"]{background:#065f31;border-color:#065f31;color:#fff;box-shadow:0 2px 6px rgba(6,95,49,.25)}
+  .largeToggle{width:100%;margin-top:var(--sp-chip);border:1.5px dashed #b9cec0;background:#f4f8f5;border-radius:10px;min-height:30px;font-size:.84rem;font-weight:600;color:#41604d;display:flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s ease,background-color .12s ease,border-color .12s ease,color .12s ease}
   .largeToggle:active{transform:scale(.98)}
-  .largeToggle .chev{transition:transform .2s;color:#8a968d}
+  .largeToggle .chev{transition:transform .2s;color:#6b7a6f}
   .largeToggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
-  .largeToggle.on{border-style:solid;border-color:#065f31;color:#065f31;background:#eef6f1}
-  .largeRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-chip);margin-top:var(--sp-chip)}
-  .largeRow button{border:1.5px solid #cfddd3;background:#fff;border-radius:9px;min-height:32px;padding:3px 2px;font-size:.86rem;font-weight:600;color:#2c4636;white-space:nowrap;transition:transform .12s ease,background-color .12s ease,color .12s ease}
+  .largeToggle.on{border-style:solid;border-color:#065f31;color:#065f31;background:#eef6f1;box-shadow:0 2px 6px rgba(6,95,49,.18)}
+  .largeRow{display:flex;gap:var(--sp-chip);margin-top:var(--sp-chip)}
+  .largeRow button{flex:1;min-width:0;border:1.5px solid #d7e5db;background:#f4f8f5;border-radius:10px;min-height:32px;padding:3px 2px;font-size:.86rem;font-weight:600;color:#2c4636;white-space:nowrap;transition:transform .12s ease,background-color .12s ease,color .12s ease}
   .largeRow button:active{transform:scale(.97)}
-  .largeRow button[aria-pressed="true"]{background:#065f31;border-color:#065f31;color:#fff}
+  .largeRow button[aria-checked="true"]{background:#065f31;border-color:#065f31;color:#fff;box-shadow:0 2px 6px rgba(6,95,49,.25)}
   .terms button.largeChip:disabled,.largeToggle:disabled{opacity:.4;cursor:default}
   .largeRow button:disabled{opacity:.35;cursor:default;background:#f4f8f5}
   button:disabled:active{transform:none}
-  .months{display:flex;gap:var(--sp-chip);margin-top:var(--sp-chip);align-items:center}
-  .months .mtag{font-size:.8rem;color:#8a968d;font-weight:600;white-space:nowrap}
-  .months button{flex:1;border:1.5px solid #cfddd3;background:#fff;border-radius:999px;min-height:29px;font-size:.84rem;font-weight:600;color:#2c4636;transition:transform .12s ease,background-color .12s ease,color .12s ease}
-  .months button:active{transform:scale(.97)}
-  .months button[aria-pressed="true"]{background:#065f31;border-color:#065f31;color:#fff}
+  /* 級距期別（1–2月等）比照大額：點格子展開月數列選實際月數，再點一次收起 */
+  /* 月數列插在期別格第一排正下方（級距格都在第一排），跨滿整列、緊貼不隔排 */
+  .monthsRow{grid-column:1/-1;margin-top:0}
+  .terms button.rangeChip{font-size:.82rem;letter-spacing:-.02em}
+  .chev{display:inline-block;font-size:.72rem;line-height:1;margin-left:2px;vertical-align:middle}
+  .terms button .chev{transition:transform .2s}
+  .terms button[aria-expanded="true"] .chev{transform:rotate(180deg)}
 
   /* 次要設定：年利率＋存入日 */
-  .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px}
+  .row2{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:14px}
   .row2 .field{min-width:0;margin-bottom:0}
   .row2 .label{white-space:nowrap}
   .plain{display:flex;align-items:center;border:1.5px solid #cfddd3;border-radius:11px;padding:0 11px;background:#fbfdfb}
   .plain:focus-within{border-color:#065f31;box-shadow:0 0 0 3px rgba(6,95,49,.14)}
-  .plain input{flex:1;min-width:0;width:100%;border:0;background:transparent;outline:0;font-size:.94rem;font-weight:600;padding:5px 0;color:#14301f;font-variant-numeric:tabular-nums}
-  .plain .unit{color:#8a968d;font-size:.85rem;white-space:nowrap}
+  /* 年利率與日期（存入日／解約日）同為 16px：兩欄字體統一，且 iPhone 點日期欄不會自動放大畫面 */
+  .plain input,.plain .rateValue{flex:1;min-width:0;width:100%;border:0;background:transparent;outline:0;font-size:1rem;font-weight:600;padding:4px 0;color:#14301f;font-variant-numeric:tabular-nums}
+  .plain .unit{color:#6b7a6f;font-size:.92rem;white-space:nowrap}
+  /* 年利率為牌告利率、純顯示不可修改：用 output 而非 input，點了不會出現打字游標；
+     不畫外框底色、只留數字和 %，一眼分得出不能改（透明邊框保留與存入日同高） */
+  .ratePlain{background:transparent;border-color:transparent;padding:0 2px 0 1px}
+  .ratePlain:focus-within{border-color:transparent;box-shadow:none}
+  .ratePlain .rateValue{flex:0 1 auto;width:auto;color:#065f31;cursor:default;user-select:none;-webkit-user-select:none}
+  .ratePlain .unit{margin-left:2px}
 
   /* 結果說明：併入主卡底部，省一張卡的高度 */
-  .detail{border-top:1px dashed #d7e5db;padding-top:clamp(6px,1.05vh,10px);margin-top:clamp(7px,1.15vh,11px);font-size:.8rem;line-height:1.5;color:#41604d}
+  .detail{--dp:clamp(6px,1.05vh,10px);border-top:1px dashed #d7e5db;padding-top:var(--dp);min-height:calc(3em + var(--dp) + 1px);margin-top:clamp(7px,1.15vh,11px);font-size:.8rem;line-height:1.5;color:#41604d}
   .detail b{color:#14301f}
   .detail .tax{font-size:.8rem}
+  .nb{white-space:nowrap}
   .detail .tax b{color:#065f31}
   @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
   .detail.pop,#earlyResult.pop,.resultbar .inner.pop .binterest,.resultbar .inner.pop .btotal{animation:rise .2s ease-out both}
   @media (prefers-reduced-motion:reduce){.detail.pop,#earlyResult.pop,.resultbar .inner.pop .binterest,.resultbar .inner.pop .btotal{animation:none}button:active{transform:none}*{transition:none!important}}
 
   /* 牌告一覽 */
-  details.card{padding:0;overflow:hidden}
+  .duoCard{padding:0}
+  .duoCard details+details{border-top:1px solid #edf2ee}
+  .duoCard details+details summary{border-radius:0}
   details summary{list-style:none;cursor:pointer;padding:clamp(8px,1.35vh,13px) 14px;font-weight:700;color:#065f31;font-size:.92rem;display:flex;justify-content:space-between;align-items:center;min-height:clamp(38px,6.15vh,46px)}
   details summary::-webkit-details-marker{display:none}
-  details summary::after{content:"▾";color:#8a968d;transition:transform .2s}
+  details summary::after{content:"▾";color:#6b7a6f;font-size:.72rem;line-height:1;transition:transform .2s}
   details[open] summary::after{transform:rotate(180deg)}
+  /* 展開後標題固定在頂部，捲到下面想收起不用捲回去 */
+  details[open] summary{position:sticky;top:0;z-index:15;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 1px 0 #edf2ee}
   .tblwrap{padding:0 16px 16px}
   table{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
   th,td{padding:8px 6px;text-align:right;border-bottom:1px solid #edf2ee}
   th:first-child,td:first-child{text-align:left}
-  th{color:#065f31;font-size:.8rem;letter-spacing:.04em;border-bottom:2px solid #d7e5db}
+  th{position:sticky;top:var(--summary-h,46px);z-index:5;background:#fff;color:#065f31;font-size:.8rem;letter-spacing:.04em;border-bottom:2px solid #d7e5db}
   .tbltitle{font-weight:700;color:#2c4636;margin:14px 0 4px;font-size:.9rem}
   .tbltitle:first-child{margin-top:2px}
+  /* 牌告一覽標亮目前選的期別（列）與固定／機動（格） */
+  tr.current td{background:#eef6f1;color:#065f31;font-weight:700}
+  tr.current td:first-child{border-radius:6px 0 0 6px}
+  tr.current td:last-child{border-radius:0 6px 6px 0}
+  tr.current td.rate-on{background:#cfe6d6}
   /* 提前解約 */
   .earlyBody{padding:2px 16px 16px}
   .earlyBody .field{margin-bottom:10px}
   .erow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px solid #edf2ee;font-size:.92rem}
   .erow .k{color:#41604d;font-weight:600;white-space:nowrap}
   .erow .v{font-weight:700;color:#14301f;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-  .erow .v small{display:block;font-weight:400;color:#8a968d;font-size:.78rem;margin-top:1px}
+  .erow .v small{display:block;font-weight:400;color:#5f7265;font-size:.78rem;margin-top:1px}
   .erow.deduct .v{color:#c1121f}
   .erow.total{border-bottom:0;padding-top:11px}
   .erow.total .k{color:#065f31}
@@ -139,18 +167,45 @@
   .earlyMsg b{color:#14301f}
   .earlyTax{margin:8px 0 0;font-size:.82rem;color:#41604d;line-height:1.6;text-align:right}
   .earlyTax b{color:#065f31}
-  .src{font-size:.8rem;color:#8a968d;line-height:1.6;margin:12px 0 0}
+  .src{font-size:.8rem;color:#5f7265;line-height:1.6;margin:12px 0 0}
   .src a{color:#065f31;font-weight:600}
-  footer{text-align:center;font-size:min(.72rem,3.3vw);color:#68776c;margin-top:clamp(12px,2vh,18px);letter-spacing:.03em;line-height:1.7;white-space:nowrap}
+  footer{text-align:center;font-size:min(.72rem,3.3vw);color:#68776c;margin-top:auto;padding-top:clamp(12px,2vh,18px);letter-spacing:.03em;line-height:1.7;white-space:nowrap}
 
   /* 底部固定結果條 */
   .resultbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:radial-gradient(420px 200px at 98% -40%,rgba(246,146,60,.28),rgba(246,146,60,0) 70%),linear-gradient(135deg,#065f31 0%,#044a26 100%);color:#fff;border-top:3px solid #f62425;box-shadow:0 -4px 18px rgba(6,60,35,.25);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
   .resultbar .inner{max-width:580px;margin:0 auto;padding:6px 16px 7px;display:flex;align-items:center;justify-content:space-between;gap:14px}
   .resultbar .blabel{font-size:.68rem;letter-spacing:.1em;color:#b9dcc6;font-weight:700}
   .resultbar .binterest{font-size:1.3rem;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
-  .resultbar .binterest .cur{font-size:.65em;font-weight:700;margin-right:5px;color:#b9dcc6}
+  .resultbar .cur{font-weight:700;margin-right:5px;color:#b9dcc6}
+  .resultbar .binterest .cur{font-size:.65em}
+  .resultbar .btotal .cur{font-size:.845em}
   .resultbar .bright{text-align:right;min-width:0}
   .resultbar .btotal{font-size:1rem;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+  /* 高螢幕手機：間距與按鈕隨螢幕高度略放大填滿畫面；矮螢幕（約 667px 以下）維持原尺寸。
+     用 vh 漸進放大而非跳階，且保留展開月數／大額列的高度，一屏仍看得完 */
+  @media (max-width:700px){
+    :root{--sp-field:clamp(8px,calc(2.6vh - 11px),19px);--sp-card:clamp(7.5px,calc(2.6vh - 11px),18px);
+      --sp-cardpad:clamp(10px,calc(3.2vh - 12px),24px);--sp-label:clamp(4px,calc(1.3vh - 4.5px),10px);
+      --sp-chip:clamp(6px,calc(1.8vh - 6px),13px)}
+    header{padding-top:clamp(7px,calc(2vh - 7px),17px);padding-bottom:clamp(6px,calc(1.7vh - 5px),15px)}
+    .money input{font-size:clamp(1.25rem,calc(.9vh + 14px),1.45rem);
+      padding-top:clamp(4px,calc(1.5vh - 6px),9px);padding-bottom:clamp(4px,calc(1.5vh - 6px),9px)}
+    .quick button{min-height:clamp(29px,calc(3.6vh + 2px),42px)}
+    .seg button{min-height:clamp(34px,calc(4vh + 4px),50px)}
+    .seg.small button{min-height:clamp(27px,calc(3.3vh + 4px),38px)}
+    .terms button,.largeRow button{min-height:clamp(32px,calc(3.8vh + 4px),48px)}
+    .largeToggle{min-height:clamp(30px,calc(4vh + 2px),46px)}
+    .plain input,.plain .rateValue{padding-top:clamp(4px,calc(1.4vh - 5.5px),8px);padding-bottom:clamp(4px,calc(1.4vh - 5.5px),8px)}
+    .detail{margin-top:clamp(8px,calc(1.8vh - 5px),14px);--dp:clamp(7px,calc(1.6vh - 4px),12px)}
+    details summary{min-height:clamp(41px,calc(3.8vh + 17px),60px)}
+    footer{padding-top:clamp(13px,calc(2.6vh - 5px),28px)}
+  }
+  /* 日期欄日曆圖示改深綠，跟主題一致 */
+  input[type="date"]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.85;filter:invert(24%) sepia(72%) saturate(1200%) hue-rotate(108deg) brightness(92%) contrast(96%)}
+  /* 無障礙：鍵盤聚焦看得見 */
+  button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid #065f31;outline-offset:2px;border-radius:6px}
+  .money input:focus-visible,.plain input:focus-visible{outline:none}
 </style>
 </head>
 <body>
@@ -176,7 +231,7 @@
 </div>
 <div class="wrap">
   <header>
-    <h1>淡信利息試算</h1>
+    <h1>利息試算</h1>
     <p>淡水信用合作社・牌告利率</p>
   </header>
 
@@ -184,106 +239,105 @@
     <div class="field">
       <div class="money">
         <span class="cur">NT$</span>
-        <input id="principal" type="text" inputmode="numeric" autocomplete="off" placeholder="1,000,000" aria-label="本金（新台幣）" />
-        <span class="unit">元</span>
-        <button type="button" class="clearx" id="clearBtn" aria-label="清除金額" hidden>✕</button>
+        <input id="principal" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="輸入金額" aria-label="本金（新台幣）" />
+        <button type="button" class="clearx" id="clearBtn" aria-label="清除金額">✕</button>
       </div>
       <div class="inlinerow" style="margin-top:var(--sp-chip)">
-        <p class="label" id="principalLabel">本金</p>
+        <label class="label" id="principalLabel" for="principal">本金</label>
         <div class="quick" id="amtQuick">
-          <button type="button" data-amt="100000">10萬</button>
-          <button type="button" data-amt="500000">50萬</button>
-          <button type="button" data-amt="1000000">100萬</button>
-          <button type="button" data-amt="5000000">500萬</button>
-          <button type="button" data-amt="10000000">1,000萬</button>
+          <button type="button" data-amt="100000" aria-pressed="false">10萬</button>
+          <button type="button" data-amt="500000" aria-pressed="false">50萬</button>
+          <button type="button" data-amt="1000000" aria-pressed="false">100萬</button>
+          <button type="button" data-amt="5000000" aria-pressed="false">500萬</button>
+          <button type="button" data-amt="10000000" aria-pressed="false">1,000萬</button>
         </div>
       </div>
     </div>
 
     <div class="field inlinerow">
-      <p class="label">種類</p>
-      <div class="seg" id="kindSeg" role="group" aria-label="存款種類">
-        <button type="button" data-kind="term" aria-pressed="true">定期存款</button>
-        <button type="button" data-kind="saving" aria-pressed="false">定期儲蓄</button>
+      <p class="label" id="kindLabel">種類</p>
+      <div class="seg" id="kindSeg" role="radiogroup" aria-labelledby="kindLabel">
+        <button type="button" role="radio" data-kind="term" aria-checked="true">定期存款</button>
+        <button type="button" role="radio" data-kind="saving" aria-checked="false">定期儲蓄</button>
       </div>
     </div>
 
     <div class="field">
       <div class="labelrow">
-        <p class="label">期別</p>
-        <div class="seg small" id="modeSeg" role="group" aria-label="固定或機動利率">
-          <button type="button" data-mode="fixed" aria-pressed="false">固定</button>
-          <button type="button" data-mode="floating" aria-pressed="true">機動</button>
+        <p class="label" id="termLabel">期別</p>
+        <div class="seg small" id="modeSeg" role="radiogroup" aria-label="固定或機動利率">
+          <button type="button" role="radio" data-mode="fixed" aria-checked="false">固定</button>
+          <button type="button" role="radio" data-mode="floating" aria-checked="true">機動</button>
         </div>
       </div>
-      <div class="terms" id="termChips"></div>
-      <button type="button" class="largeToggle" id="largeToggle" aria-expanded="false">
+      <div class="terms" id="termChips" role="radiogroup" aria-labelledby="termLabel"></div>
+      <button type="button" class="largeToggle" id="largeToggle" aria-expanded="false" aria-controls="largeRow">
         <span id="largeToggleText">大額14月（100萬起）</span><span class="chev">▾</span>
       </button>
-      <div class="largeRow" id="largeRow" hidden></div>
-      <div class="months" id="monthsRow" hidden></div>
+      <div class="largeRow" id="largeRow" role="radiogroup" aria-label="大額級距" hidden></div>
     </div>
 
     <div class="field" id="methodField" hidden>
       <div class="labelrow" style="margin-bottom:0">
-        <p class="label">計息方式</p>
-        <div class="seg small" id="methodSeg" role="group" aria-label="計息方式">
-          <button type="button" data-method="compound" aria-pressed="true">整存整付</button>
-          <button type="button" data-method="simple" aria-pressed="false">存本取息</button>
-          <button type="button" data-method="installment" aria-pressed="false">零存整付</button>
+        <p class="label" id="methodLabel">計息方式</p>
+        <div class="seg small" id="methodSeg" role="radiogroup" aria-labelledby="methodLabel">
+          <button type="button" role="radio" data-method="compound" aria-checked="true">整存整付</button>
+          <button type="button" role="radio" data-method="simple" aria-checked="false">存本取息</button>
+          <button type="button" role="radio" data-method="installment" aria-checked="false">零存整付</button>
         </div>
       </div>
     </div>
 
     <div class="row2">
       <div class="field">
-        <p class="label">年利率 <span class="hint">（可修改）</span></p>
-        <div class="plain">
-          <input id="rate" type="text" inputmode="decimal" autocomplete="off" maxlength="8" aria-label="年利率（百分比）" />
+        <label class="label" for="rate">年利率</label>
+        <div class="plain ratePlain">
+          <output id="rate" class="rateValue" aria-label="年利率（百分比，牌告利率）"></output>
           <span class="unit">%</span>
         </div>
       </div>
       <div class="field">
-        <p class="label">存入日</p>
+        <label class="label" for="startDate">存入日</label>
         <div class="plain">
-          <input id="startDate" type="date" aria-label="存入日" />
+          <input id="startDate" type="date" />
         </div>
       </div>
     </div>
-    <div class="detail" id="detail" aria-live="polite">輸入金額後自動試算</div>
+    <div class="detail" id="detail">輸入金額後自動試算</div>
   </section>
 
-  <details class="card" id="earlyCard">
+  <section class="card duoCard" aria-label="提前解約與牌告利率">
+  <details id="earlyCard">
     <summary>提前解約試算</summary>
     <div class="earlyBody">
       <div class="field">
-        <p class="label">解約日</p>
+        <label class="label" for="cancelDate">解約日</label>
         <div class="plain">
-          <input id="cancelDate" type="date" aria-label="解約日" />
+          <input id="cancelDate" type="date" />
         </div>
       </div>
       <div id="earlyResult" aria-live="polite"></div>
       <p class="src">依實際存期對應期別之定期存款牌告利率八折單利計息，未滿一個月不計息；存本取息已領利息須扣回，零存整付按已存入期數逐筆計息。試算僅供參考，實際金額以本社規定及系統計算為準。</p>
     </div>
   </details>
-
-  <details class="card">
+  <details id="rateCard">
     <summary>牌告利率一覽</summary>
     <div class="tblwrap" id="rateTable"></div>
   </details>
+  </section>
 
-  <footer>利率生效：115/08/15・資料更新：2026/12/14・© 2026 庭瑋</footer>
+  <footer id="pageFooter">利率生效：115/08/15・資料更新：2026/12/14・© 2026 庭瑋</footer>
 </div>
 
-<div class="resultbar" aria-live="polite">
+<div class="resultbar" aria-live="polite" aria-atomic="true">
   <div class="inner" id="resultInner">
     <div>
-      <div class="blabel">到期利息</div>
+      <div class="blabel" id="rInterestLabel">到期利息</div>
       <div class="binterest"><span class="cur">NT$</span><span id="rInterest">—</span></div>
     </div>
     <div class="bright">
-      <div class="blabel">本利和</div>
-      <div class="btotal" id="rTotal">—</div>
+      <div class="blabel" id="rTotalLabel">本利和</div>
+      <div class="btotal"><span class="cur">NT$</span><span id="rTotal">—</span></div>
     </div>
   </div>
 </div>
@@ -291,8 +345,11 @@
 <script>
 (function(){
   "use strict";
-  /* 淡水信用合作社牌告利率（年息 %），生效日 115/08/15
-     來源：https://tsc.scu.org.tw/tscm042.shtml */
+  /* 淡水信用合作社牌告利率（年息 %）
+     來源：https://tsc.scu.org.tw/tscm042.shtml
+     更新利率時只改下面兩個日期，頁尾自動帶入（格式各自保留、不統一） */
+  var RATE_EFFECTIVE = "115/08/15";
+  var LAST_SYNC = "2026/12/14";
   var DEMAND = [
     {id:"checking",name:"支票存款", rate:null},
     {id:"demand",  name:"活期存款", rate:0.585},
@@ -326,17 +383,101 @@
     ]
   };
   /* termIdx: 一般期別索引；largeIdx: -1=未選大額，0..2=大額級距 */
-  var state = { kind:"term", termIdx:{term:4, saving:0}, largeIdx:-1, largeOpen:false,
-                months:12, mode:"floating", method:"compound", rateEdited:false,
+  var state = { kind:"term", termIdx:{term:4, saving:0}, largeIdx:-1, largeOpen:false, monthsOpen:false,
+                months:12, mode:"floating", method:"compound",
                 amtMode:"lump", savedAmt:{lump:"1,000,000", monthly:"10,000"} };
 
   var $ = function(id){ return document.getElementById(id); };
   var principalEl=$("principal"), rateEl=$("rate"), dateEl=$("startDate"), cancelEl=$("cancelDate");
-  var resultInnerEl=$("resultInner"), bInterestEl=document.querySelector(".binterest"), bTotalEl=$("rTotal");
+  var resultInnerEl=$("resultInner"), bInterestEl=document.querySelector(".binterest"), bTotalEl=$("rTotal"), bTotalWrapEl=document.querySelector(".btotal");
+  var detailEl=$("detail"), rInterestEl=$("rInterest"), clearBtnEl=$("clearBtn");
+  var termChipsEl=$("termChips"), largeToggleEl=$("largeToggle"), largeRowEl=$("largeRow");
+  var principalLabelEl=$("principalLabel"), amtQuickEl=$("amtQuick"), largeToggleTextEl=$("largeToggleText");
+  var methodFieldEl=$("methodField"), rInterestLabelEl=$("rInterestLabel"), earlyResultEl=$("earlyResult");
+  var rateTableEl=$("rateTable"), kindSegEl=$("kindSeg"), modeSegEl=$("modeSeg"), methodSegEl=$("methodSeg");
+  var earlyCardEl=$("earlyCard"), rTotalLabelEl=$("rTotalLabel");
+  var rateCardEl=$("rateCard"), resultBarEl=document.querySelector(".resultbar");
   var maturityInterestR = null;
+  /* 快取常用節點與上次繪製狀態：打字時只重繪真的變了的部分，輸入更順 */
+  var kindBtns=kindSegEl.querySelectorAll("button"), modeBtns=modeSegEl.querySelectorAll("button"),
+      methodBtns=methodSegEl.querySelectorAll("button"), quickBtns=amtQuickEl.querySelectorAll("button"),
+      fixedBtn=modeSegEl.querySelector('[data-mode="fixed"]');
+  var rateRows=[], lastTermsSig=null, lastQuickP=null, lastRateSig=null, lastFitKey=null, earlyDirty=false;
+  var lastDetailHtml=null;
+  /* 單選語意：每組只有選中（或第一個可用）按鈕進 Tab 順序，方向鍵移動並選取 */
+  function syncRadios(){
+    [kindSegEl, modeSegEl, methodSegEl, termChipsEl, largeRowEl].forEach(function(group){
+      var radios = Array.prototype.filter.call(group.children, function(el){
+        return el.tagName==="BUTTON" && el.getAttribute("role")==="radio";
+      });
+      var checked = null, firstEnabled = null;
+      radios.forEach(function(b){
+        if(b.getAttribute("aria-checked")==="true" && !b.disabled) checked = b;
+        if(!firstEnabled && !b.disabled) firstEnabled = b;
+      });
+      var tabbable = checked || firstEnabled;
+      radios.forEach(function(b){ b.tabIndex = (b===tabbable) ? 0 : -1; });
+    });
+    var mr = document.getElementById("monthsRow");
+    if(mr){
+      var radios2 = Array.prototype.slice.call(mr.querySelectorAll("button"));
+      var checked2 = null, first2 = null;
+      radios2.forEach(function(b){
+        if(b.getAttribute("aria-checked")==="true") checked2 = b;
+        if(!first2) first2 = b;
+      });
+      var tab2 = checked2 || first2;
+      radios2.forEach(function(b){ b.tabIndex = (b===tab2) ? 0 : -1; });
+    }
+  }
+  /* 期別／大額／月數列重繪會換掉按鈕節點：記住焦點在哪顆，重繪後放回去，鍵盤操作不中斷 */
+  function captureChipFocus(){
+    var a = document.activeElement;
+    if(!a || a.tagName!=="BUTTON") return null;
+    if(largeRowEl.contains(a)) return {box:"large", i:a.dataset.i};
+    if(termChipsEl.contains(a)){
+      if(a.dataset.m) return {box:"months", m:a.dataset.m};
+      if(a.dataset.large) return {box:"largeChip"};
+      if(a.dataset.i!=null) return {box:"term", i:a.dataset.i};
+    }
+    return null;
+  }
+  function restoreChipFocus(f){
+    if(!f) return;
+    var sel = f.box==="large" ? '#largeRow button[data-i="'+f.i+'"]'
+            : f.box==="months" ? '#monthsRow button[data-m="'+f.m+'"]'
+            : f.box==="largeChip" ? '#termChips button[data-large]'
+            : '#termChips > button[data-i="'+f.i+'"]';
+    var el = document.querySelector(sel);
+    if(el && !el.disabled) el.focus({preventScroll:true});
+  }
 
   function fmt(n){ return Math.round(n).toLocaleString("zh-TW"); }
-  function parseNum(s){ var v=parseFloat(String(s).replace(/[^0-9.]/g,"")); return isNaN(v)?0:v; }
+  /* 貼上防呆：全形數字／標點轉半形；「100萬」「1萬5千」「100.5萬」換算成金額；
+     小數（1,000,000.00）只取整數部分，不會把小數點吃掉變成百倍 */
+  function normalizeAmtText(raw){
+    return String(raw)
+      .replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0)-0xFEE0); })
+      .replace(/[．。]/g, ".").replace(/[，、]/g, ",");
+  }
+  function parseAmtText(raw){
+    var t = normalizeAmtText(raw).replace(/[\s,$]|NT\$|元/gi, "");
+    if(!t) return 0;
+    if(/[億亿萬万千]/.test(t)){
+      var total = 0, m, re = /([0-9]*\.?[0-9]+)\s*([億亿萬万千])?/g, matched = false;
+      while((m = re.exec(t)) !== null){
+        if(m[0] === "") break;
+        matched = true;
+        var mult = !m[2] ? 1 : (m[2]==="億"||m[2]==="亿") ? 1e8
+                 : (m[2]==="萬"||m[2]==="万") ? 1e4 : 1e3;
+        total += parseFloat(m[1]) * mult;
+      }
+      return matched ? Math.round(total) : 0;
+    }
+    var v = parseFloat(t);
+    return isNaN(v) ? 0 : Math.floor(v);
+  }
+  function parseNum(s){ return parseAmtText(s); }
   function currentTerm(){
     return state.largeIdx>=0 ? LARGE[state.largeIdx] : TERMS[state.kind][state.termIdx[state.kind]];
   }
@@ -352,12 +493,13 @@
     state.amtMode = want;
     principalEl.value = state.savedAmt[want];
     var monthly = want==="monthly";
-    $("principalLabel").textContent = monthly ? "每月存入" : "本金";
-    principalEl.placeholder = monthly ? "10,000" : "1,000,000";
+    principalLabelEl.textContent = monthly ? "每月存入" : "本金";
     principalEl.setAttribute("aria-label", monthly ? "每月存入金額（新台幣）" : "本金（新台幣）");
-    $("amtQuick").innerHTML = QUICK[want].map(function(q){
-      return '<button type="button" data-amt="'+q[0]+'">'+q[1]+'</button>';
+    amtQuickEl.innerHTML = QUICK[want].map(function(q){
+      return '<button type="button" data-amt="'+q[0]+'" aria-pressed="false">'+q[1]+'</button>';
     }).join("");
+    quickBtns = amtQuickEl.querySelectorAll("button");
+    lastQuickP = null;
   }
   function boardRate(){
     var t=currentTerm();
@@ -371,53 +513,76 @@
   }
 
   function buildTerms(){
-    /* 大額級距由金額決定：金額空白或未達100萬都不能選大額，
-       達門檻也只能選對應級距 */
+    /* 大額級距由金額決定：打了金額未達100萬不能選大額，達門檻只能選對應級距；
+       金額空白時例外，可展開大額列任選級距先看利率，一打金額就回到金額決定 */
     var P = parseNum(principalEl.value);
     var correct = largeIdxFor(P);
-    if(correct===-1) state.largeOpen = false;
+    var blankAmt = P<=0;
+    if(correct===-1 && !blankAmt) state.largeOpen = false;
+    /* 級距期別不預設月數：未選實際月數前 state.months 為 null，
+       利息、本利和、到期日與提前解約都不出結果，避免用錯月數試算；
+       單一月數期別直接用該月數 */
+    var ct = currentTerm();
+    if(ct.months.length === 1) state.months = ct.months[0];
+    else if(ct.months.indexOf(state.months) < 0) state.months = null;
+    /* 未選月數時月數列保持展開，選定後才能收起（大額列展開時除外） */
+    if(state.months === null && !state.largeOpen) state.monthsOpen = true;
     var list = TERMS[state.kind], sel = state.termIdx[state.kind];
-    $("termChips").innerHTML = list.map(function(t,i){
-      return '<button type="button" data-i="'+i+'" aria-pressed="'+(state.largeIdx<0 && i===sel)+'">'
-        + t.label + '</button>';
+    var sig = [state.kind, sel, state.largeIdx, state.largeOpen, state.months, state.monthsOpen, correct, blankAmt].join("|");
+    if(sig === lastTermsSig) return;
+    lastTermsSig = sig;
+    var chipFocus = captureChipFocus();
+    /* 期別格每排 5 格；月數列插在已選級距格所在排的正下方，緊貼不隔排 */
+    var rowEnd = Math.floor(sel/5)*5 + 4;
+    termChipsEl.innerHTML = list.map(function(t,i){
+      var isRange = t.months.length > 1;
+      var selected = state.largeIdx<0 && i===sel;
+      /* 比照大額格子顯示已選級距：級距期別選定月數後格子顯示實際月數，未選時顯示級距 */
+      var label = isRange && selected && state.months!=null ? state.months+"個月" : t.label;
+      return '<button type="button" role="radio" data-i="'+i+'"'
+        + (isRange ? ' class="rangeChip" aria-expanded="'+(selected && state.monthsOpen)+'" aria-controls="monthsRow"' : '')
+        + ' aria-checked="'+selected+'">'
+        + label + (isRange ? '<span class="chev">▾</span>' : '') + '</button>'
+        + (i===rowEnd ? monthsRowHtml() : "");
     }).join("") + (state.kind==="term"
-      ? '<button type="button" class="largeChip'+(state.largeIdx>=0?" on":"")+'" data-large="1" aria-expanded="'+state.largeOpen
-        +'" aria-pressed="'+(state.largeIdx>=0)+'"'+(correct===-1?" disabled":"")+'>'
-        + (state.largeIdx>=0 ? "大額"+LARGE[state.largeIdx].short.replace(",","") : "大額14月") + '▾</button>'
+      ? '<button type="button" class="largeChip'+(state.largeIdx>=0?" on":"")+'" data-large="1" aria-controls="largeRow" aria-expanded="'+state.largeOpen
+        +'" aria-pressed="'+(state.largeIdx>=0)+'"'+(correct===-1 && !blankAmt?" disabled":"")+'>'
+        + (state.largeIdx>=0 ? "大額"+LARGE[state.largeIdx].short.replace(",","") : "大額14月") + '<span class="chev">▾</span></button>'
       : "");
     var open = state.largeOpen;
-    $("largeToggle").hidden = state.kind==="term";
-    $("largeToggle").disabled = correct===-1;
-    $("largeToggle").setAttribute("aria-expanded", String(open));
-    $("largeToggle").classList.toggle("on", state.largeIdx>=0);
-    $("largeToggleText").textContent = state.largeIdx>=0
+    largeToggleEl.hidden = state.kind==="term";
+    largeToggleEl.disabled = correct===-1 && !blankAmt;
+    largeToggleEl.setAttribute("aria-expanded", String(open));
+    largeToggleEl.classList.toggle("on", state.largeIdx>=0);
+    largeToggleTextEl.textContent = state.largeIdx>=0
       ? "大額14月・"+LARGE[state.largeIdx].short+"（已選）"
       : "大額14月（100萬起）";
-    $("largeRow").hidden = !open;
+    largeRowEl.hidden = !open;
     if(open){
-      $("largeRow").innerHTML = LARGE.map(function(t,i){
-        return '<button type="button" data-i="'+i+'" aria-pressed="'+(i===state.largeIdx)+'"'
-          + (i!==correct ? " disabled" : "") + '>'+t.short+'</button>';
+      largeRowEl.innerHTML = LARGE.map(function(t,i){
+        return '<button type="button" role="radio" data-i="'+i+'" aria-checked="'+(i===state.largeIdx)+'"'
+          + (!blankAmt && i!==correct ? " disabled" : "") + '>'+t.short+'</button>';
       }).join("");
     }
-    buildMonths();
+    syncRadios();
+    restoreChipFocus(chipFocus);
   }
-  function buildMonths(){
+  function monthsRowHtml(){
     var t = currentTerm();
-    if(t.months.indexOf(state.months) < 0) state.months = t.months[t.months.length-1];
-    var show = t.months.length > 1;
-    $("monthsRow").hidden = !show;
-    if(show){
-      $("monthsRow").innerHTML = '<span class="mtag">實際存期</span>' + t.months.map(function(m){
-        return '<button type="button" data-m="'+m+'" aria-pressed="'+(m===state.months)+'">'+m+' 個月</button>';
-      }).join("");
-    }
+    /* 比照大額級距列：點級距格子才展開月數列，再點一次收起，不一直佔高度；
+       列本身由 buildTerms 插在第一排正下方 */
+    if(!(t.months.length > 1 && state.monthsOpen)) return "";
+    return '<div class="largeRow monthsRow" id="monthsRow" role="radiogroup" aria-label="實際月數"'
+      + '>'
+      + t.months.map(function(m){
+          return '<button type="button" role="radio" data-m="'+m+'" aria-checked="'+(m===state.months)+'">'+m+'個月</button>';
+        }).join("")
+      + '</div>';
   }
 
   var modeBeforeLarge = null;
   function syncModeSeg(){
     var t = currentTerm();
-    var fixedBtn = document.querySelector('#modeSeg [data-mode="fixed"]');
     var noFixed = t.fixed==null;
     if(noFixed){
       if(state.mode==="fixed"){ modeBeforeLarge = "fixed"; state.mode = "floating"; }
@@ -426,22 +591,45 @@
     }
     fixedBtn.disabled = noFixed;
     fixedBtn.style.opacity = noFixed ? ".35" : "";
-    document.querySelectorAll("#modeSeg button").forEach(function(b){
-      b.setAttribute("aria-pressed", String(b.dataset.mode===state.mode));
+    modeBtns.forEach(function(b){
+      b.setAttribute("aria-checked", String(b.dataset.mode===state.mode));
     });
+    syncRadios();
   }
 
   function refreshRate(){
-    if(!state.rateEdited){
-      var r = boardRate();
-      rateEl.value = (r==null ? "" : r.toFixed(3));
-    }
+    var r = boardRate();
+    rateEl.textContent = (r==null ? "" : r.toFixed(3));
+  }
+  /* 快捷金額鈕選中狀態：金額與快捷鈕相同時標亮（含手動輸入剛好相同） */
+  function syncQuick(){
+    var P = parseNum(principalEl.value);
+    if(P === lastQuickP) return;
+    lastQuickP = P;
+    quickBtns.forEach(function(b){
+      b.setAttribute("aria-pressed", String(P>0 && +b.dataset.amt===P));
+    });
+  }
+  /* 牌告一覽標亮目前選的期別與固定／機動格 */
+  function syncRateTable(){
+    var sig = [state.kind, state.largeIdx, state.termIdx[state.kind], state.mode].join("|");
+    if(sig === lastRateSig) return;
+    lastRateSig = sig;
+    rateRows.forEach(function(row){
+      var on = row.kind===state.kind && (state.largeIdx>=0
+        ? row.large===String(state.largeIdx)
+        : row.idx===String(state.termIdx[state.kind]));
+      row.tr.classList.toggle("current", on);
+      row.cells.forEach(function(td){
+        td.classList.toggle("rate-on", on && td.dataset.mode===state.mode);
+      });
+    });
   }
 
   function layout(animate){
-    $("methodField").hidden = state.kind!=="saving";
-    document.querySelectorAll("#kindSeg button").forEach(function(b){
-      b.setAttribute("aria-pressed", String(b.dataset.kind===state.kind));
+    methodFieldEl.hidden = state.kind!=="saving";
+    kindBtns.forEach(function(b){
+      b.setAttribute("aria-checked", String(b.dataset.kind===state.kind));
     });
     buildTerms();
     syncModeSeg();
@@ -463,115 +651,166 @@
   }
 
   /* 扣繳門檻（以單筆利息判斷）：>20,000 扣 10% 所得稅；>=20,000 扣 2.11% 二代健保 */
+  var TAX_LIMIT = 20000, TAX_RATE = 0.10, NHI_RATE = 0.0211;
+  var TAX_LIMIT_TEXT = (TAX_LIMIT/10000) + "萬"; /* 明細與提前解約統一寫「未達2萬免扣稅」，不拆行 */
   function taxInfo(single, count){
     return {
-      tax: single > 20000 ? Math.round(single * 0.10) * count : 0,
-      nhi: single >= 20000 ? Math.round(single * 0.0211) * count : 0
+      tax: single > TAX_LIMIT ? Math.round(single * TAX_RATE) * count : 0,
+      nhi: single >= TAX_LIMIT ? Math.round(single * NHI_RATE) * count : 0
     };
+  }
+  /* 明細第一行：已選條件整句（金額空白時也先顯示這句，再提示輸入金額） */
+  function conditionText(rate){
+    var t = currentTerm(), m = state.months;
+    var kindName = state.kind==="term" ? "定期存款" : "定期儲蓄存款";
+    var modeName = state.mode==="fixed" ? "固定" : "機動";
+    var methodName = state.kind!=="saving" ? "單利"
+      : state.method==="compound" ? "整存整付月複利"
+      : state.method==="simple" ? "存本取息單利" : "零存整付月複利";
+    return kindName+"・"+t.label+(t.months.length>1 && m!=null ? "（<b>"+m+"</b> 個月）" : "")
+      +"・"+modeName+"<b>"+rate.toFixed(3)+"%</b>・"+methodName;
   }
   function taxParts(tx){
     var parts = [];
-    if(tx.tax > 0) parts.push("所得稅 NT$ " + fmt(tx.tax));
-    if(tx.nhi > 0) parts.push("二代健保 NT$ " + fmt(tx.nhi));
+    if(tx.tax > 0) parts.push('<span class="nb">所得稅 NT$ <b>' + fmt(tx.tax) + "</b></span>");
+    if(tx.nhi > 0) parts.push('<span class="nb">二代健保 NT$ <b>' + fmt(tx.nhi) + "</b></span>");
     return parts;
   }
 
+  /* 明細快取：內容沒變就不重寫 DOM，打字時更順（畫面不變） */
+  function setDetail(html){
+    if(html === lastDetailHtml) return;
+    lastDetailHtml = html;
+    detailEl.innerHTML = html;
+  }
+  /* 解約日選擇器只給有效範圍：存入日之後、到期日之前 */
+  function isoDate(d){
+    return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  }
+  function syncCancelLimits(){
+    var start = dateEl.value ? new Date(dateEl.value+"T00:00:00") : null;
+    if(!start){ cancelEl.removeAttribute("min"); cancelEl.removeAttribute("max"); return; }
+    var min = new Date(start); min.setDate(min.getDate()+1);
+    cancelEl.min = isoDate(min);
+    if(state.months!=null){
+      var max = addMonths(start, state.months); max.setDate(max.getDate()-1);
+      cancelEl.max = isoDate(max);
+    } else {
+      cancelEl.removeAttribute("max");
+    }
+  }
   function calc(animate){
+    /* 存本取息是每月領息：左邊「利息總額」、右邊「到期領本金」（只顯示本金），
+       避免誤會到期才領整筆利息或本利和 */
+    syncCancelLimits();
+    var isSimple = state.kind==="saving" && state.method==="simple";
+    rInterestLabelEl.textContent = isSimple ? "利息總額" : "到期利息";
+    rTotalLabelEl.textContent = isSimple ? "到期領本金" : "本利和";
     var P = parseNum(principalEl.value);
     /* 已選大額但金額改變：自動換到對應級距；未達100萬則退回一般14月，不跳紅字提醒 */
     if(state.largeIdx>=0 && P>0){
       var correct = largeIdxFor(P);
       if(correct !== state.largeIdx){
         if(correct<0){
-          state.largeIdx = -1; state.largeOpen = false;
+          state.largeIdx = -1; state.largeOpen = false; state.monthsOpen = false;
           state.termIdx[state.kind] = state.kind==="term" ? 6 : 2;
         } else {
           state.largeIdx = correct;
         }
-        state.rateEdited = false;
         syncModeSeg(); refreshRate();
       }
     }
     buildTerms(); /* 金額改變時即時更新大額可選狀態 */
-    var rate = parseNum(rateEl.value);
-    $("clearBtn").hidden = !principalEl.value;
+    syncQuick(); syncRateTable();
+    var rate = boardRate() || 0;
+    var hasAmt = !!principalEl.value;
+    clearBtnEl.classList.toggle("is-hidden", !hasAmt);
+    clearBtnEl.tabIndex = hasAmt ? 0 : -1;
+    clearBtnEl.setAttribute("aria-hidden", String(!hasAmt));
     var t = currentTerm();
 
     if(P<=0 || rate<=0){
-      $("rInterest").textContent = "—";
-      $("rTotal").textContent = "—";
-      fitResult();
-      $("detail").textContent = P<=0 ? (isInstallment() ? "輸入每月存入金額後自動試算" : "輸入金額後自動試算") : "請確認年利率";
+      dashResult();
+      if(rate<=0) setDetail("請確認年利率");
+      else setDetail(conditionText(rate)+"<br>"
+        + (state.months==null ? "輸入金額並選實際月數後自動試算"
+           : isInstallment() ? "輸入每月存入金額後自動試算" : "輸入金額後自動試算"));
       maturityInterestR = null;
-      if(animate) popDetail();
+      if(animate) pop(detailEl);
+      calcEarly(animate);
+      return;
+    }
+    /* 級距期別未選實際月數：不出結果，一定要選月數才試算 */
+    if(state.months==null){
+      dashResult();
+      setDetail(conditionText(rate)+"<br>請先選實際月數（"+t.months.join("、")+" 個月）");
+      maturityInterestR = null;
+      if(animate) pop(detailEl);
       calcEarly(animate);
       return;
     }
 
-    var interest, desc, principalTotal = P;
+    var interest, principalTotal = P;
     var start = dateEl.value ? new Date(dateEl.value+"T00:00:00") : null;
     var m = state.months;
-    var kindName = state.kind==="term" ? "定期存款" : "定期儲蓄存款";
-    var modeName = state.mode==="fixed" ? "固定" : "機動";
+    var desc = conditionText(rate);
     if(isInstallment()){
       /* 首期於開戶當天存入，其後每月一期，共 m 期，到期為存入日後 m 個月：
          每期計息月數為 m、m-1、…、1（期初年金），故乘 (1+i) */
       var i = rate/100/12;
       interest = P * (1+i) * ((Math.pow(1+i, m) - 1) / i) - P * m;
       principalTotal = P * m;
-      desc = kindName+"・"+t.label+"・"+modeName+rate.toFixed(3)+"%・零存整付月複利，每月存入 NT$ "+fmt(P)+"，共存入 NT$ "+fmt(principalTotal);
+      desc += "，每月存入 NT$ <b>"+fmt(P)+"</b>，共存入 NT$ <b>"+fmt(principalTotal)+"</b>";
     } else if(state.kind==="saving" && state.method==="compound"){
       interest = P * (Math.pow(1 + rate/100/12, m) - 1);
-      desc = kindName+"・"+t.label+(t.months.length>1?"（"+m+" 個月）":"")+"・"+modeName+rate.toFixed(3)+"%・整存整付月複利";
     } else {
       interest = P * rate/100 * m/12;
-      desc = kindName+"・"+t.label+(t.months.length>1?"（"+m+" 個月）":"")+"・"+modeName+rate.toFixed(3)+"%"
-           + (state.kind==="saving" ? "・存本取息單利" : "・單利");
-      if(state.kind==="saving") desc += "，每月約 NT$ "+fmt(P*rate/100/12);
+      if(isSimple) desc += "，每月約 NT$ <b>"+fmt(P*rate/100/12)+"</b>";
     }
     var maturity = start ? addMonths(start, m) : null;
 
     var interestR = Math.round(interest);
     maturityInterestR = interestR;
-    $("rInterest").textContent = fmt(interestR);
-    $("rTotal").textContent = "NT$ " + fmt(principalTotal + interestR);
+    rInterestEl.textContent = fmt(interestR);
+    bTotalEl.textContent = fmt(isSimple ? P : principalTotal + interestR);
     fitResult();
 
     /* 存本取息以每月利息為單筆判斷，其餘以到期利息為單筆 */
-    var isMonthly = state.kind==="saving" && state.method==="simple";
-    var tx = taxInfo(isMonthly ? P*rate/100/12 : interestR, isMonthly ? m : 1);
+    var tx = taxInfo(isSimple ? P*rate/100/12 : interestR, isSimple ? m : 1);
     var netTotal = principalTotal + interestR - tx.tax - tx.nhi;
     var taxLine = (tx.tax + tx.nhi === 0)
-      ? (isMonthly ? "每月利息" : "利息") + "未達2萬免扣稅"
-      : "扣" + taxParts(tx).join("、") + "，稅後約領 <b>NT$ " + fmt(netTotal) + "</b>";
+      ? (isSimple ? "每月利息" : "利息") + "未達" + TAX_LIMIT_TEXT + "免扣稅"
+      : "扣" + taxParts(tx).join("、") + '，<span class="nb">稅後約領 <b>NT$ ' + fmt(netTotal) + "</b></span>";
 
-    var meta = "<b>"+desc+"</b><br>";
-    if(maturity) meta += "到期日：<b>"+fmtDate(maturity)+"</b>・";
+    var meta = desc+"<br>";
+    meta += maturity ? "到期日：<b>"+fmtDate(maturity)+"</b>・" : "請選存入日・";
     meta += '<span class="tax">' + taxLine + "</span>";
-    $("detail").innerHTML = meta;
+    setDetail(meta);
 
-    if(animate){ popDetail(); popResultBar(); }
+    if(animate){ pop(detailEl); pop(resultInnerEl); }
     calcEarly(animate);
   }
-  function popDetail(){
-    var d = $("detail");
-    d.classList.remove("pop"); void d.offsetWidth; d.classList.add("pop");
-  }
-  function popResultBar(){
-    var r = $("resultInner");
-    r.classList.remove("pop"); void r.offsetWidth; r.classList.add("pop");
-  }
+  function pop(el){ el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
+  function dashResult(){ rInterestEl.textContent = "—"; bTotalEl.textContent = "—"; fitResult(); }
   /* 超大金額時縮小底部結果條字級，讓利息與本利和塞進一行不超出畫面 */
   function fitResult(){
+    var key = rInterestEl.textContent + "|" + bTotalEl.textContent + "|" + resultInnerEl.clientWidth
+      + "|" + getComputedStyle(document.documentElement).fontSize;
+    if(key === lastFitKey){ measureResultBar(); return; }
+    lastFitKey = key;
     bInterestEl.style.fontSize = "";
-    bTotalEl.style.fontSize = "";
+    bTotalWrapEl.style.fontSize = "";
     var avail = resultInnerEl.clientWidth - 32 - 14; /* 左右 padding 16+16、gap 14 */
-    if(avail <= 0) return;
-    var need = bInterestEl.scrollWidth + bTotalEl.scrollWidth;
-    if(need <= avail) return;
+    if(avail <= 0){ measureResultBar(); return; }
+    var need = bInterestEl.scrollWidth + bTotalWrapEl.scrollWidth;
+    if(need <= avail){ measureResultBar(); return; }
     var scale = Math.max(0.5, avail / need);
     bInterestEl.style.fontSize = (1.3 * scale) + "rem";
-    bTotalEl.style.fontSize = scale + "rem";
+    bTotalWrapEl.style.fontSize = scale + "rem";
+    measureResultBar();
+  }
+  function measureResultBar(){
+    document.documentElement.style.setProperty("--result-h", resultBarEl.offsetHeight + "px");
   }
 
   /* ---- 提前解約試算 ----
@@ -589,16 +828,21 @@
     return {idx:8, label:"3年期"};
   }
   function calcEarly(animate){
-    var box = $("earlyResult");
+    /* 提前解約收合時不重算，展開時再算（toggle 事件補算） */
+    if(!earlyCardEl.open){ earlyDirty = true; return; }
+    earlyDirty = false;
+    var box = earlyResultEl;
     var P = parseNum(principalEl.value);
-    var rate = parseNum(rateEl.value);
+    var rate = boardRate() || 0;
     var start = dateEl.value ? new Date(dateEl.value+"T00:00:00") : null;
     var cancel = cancelEl.value ? new Date(cancelEl.value+"T00:00:00") : null;
     function msg(html){ box.innerHTML = '<p class="earlyMsg">'+html+"</p>"; }
 
     if(P<=0){ msg(isInstallment() ? "先輸入每月存入金額，再選解約日試算。" : "先輸入本金，再選解約日試算。"); return; }
     if(rate<=0){ msg("請先確認上方年利率。"); return; }
-    if(!start || !cancel){ msg("請確認存入日與解約日。"); return; }
+    if(state.months==null){ msg("先選實際月數，再選解約日試算。"); return; }
+    if(!cancel){ msg("選解約日後自動試算。"); return; }
+    if(!start){ msg("請確認存入日。"); return; }
     if(cancel<=start){
       msg("解約日須晚於存入日。若為既有存單，請先把上方<b>存入日</b>改為實際存入日期。");
       return;
@@ -654,7 +898,7 @@
 
     var etx = taxInfo(interestR, 1);
     var earlyTaxHtml = (etx.tax + etx.nhi === 0)
-      ? '<p class="earlyTax">打折後利息未達 NT$ 20,000，免扣所得稅與二代健保。</p>'
+      ? '<p class="earlyTax">打折後利息未達' + TAX_LIMIT_TEXT + '免扣稅。</p>'
       : '<p class="earlyTax">扣' + taxParts(etx).join("、") + '後，約領 <b>NT$ '
         + fmt(principalTotal + interestR - paidR - etx.tax - etx.nhi) + '</b>（估）</p>';
 
@@ -670,88 +914,218 @@
   }
 
   /* ---- events ---- */
-  $("kindSeg").addEventListener("click", function(e){
-    var b = e.target.closest("button"); if(!b || b.dataset.kind===state.kind) return;
-    state.kind = b.dataset.kind; state.rateEdited = false; layout(true);
-  });
-  $("termChips").addEventListener("click", function(e){
-    var b = e.target.closest("button"); if(!b || b.disabled) return;
-    if(b.dataset.large){ state.largeOpen = !state.largeOpen; buildTerms(); return; }
-    if(state.largeIdx<0 && +b.dataset.i===state.termIdx[state.kind]) return;
-    state.termIdx[state.kind] = +b.dataset.i; state.largeIdx = -1; state.rateEdited = false;
-    buildTerms(); syncModeSeg(); refreshRate(); calc(true);
-  });
-  $("largeToggle").addEventListener("click", function(){
+  /* 點大額即自動選金額符合的最大級距（級距由金額決定，不用再點一次）；
+     級距列照樣展開顯示選了哪一級，已選大額時再點一次收起／展開。
+     金額空白時改為只展開／收起級距列，由使用者任選級距先看利率，不自動選 */
+  function clickLarge(){
+    var P = parseNum(principalEl.value);
+    if(P<=0){
+      state.largeOpen = !state.largeOpen;
+      if(state.largeOpen) state.monthsOpen = false;
+      buildTerms();
+      return;
+    }
+    var correct = largeIdxFor(P);
+    if(correct < 0) return;
+    if(state.largeIdx !== correct){
+      state.largeIdx = correct;
+      state.largeOpen = true;
+      state.monthsOpen = false;
+      buildTerms(); syncModeSeg(); refreshRate(); calc(true);
+      return;
+    }
     state.largeOpen = !state.largeOpen;
+    if(state.largeOpen) state.monthsOpen = false;
     buildTerms();
+  }
+  kindSegEl.addEventListener("click", function(e){
+    var b = e.target.closest("button"); if(!b || b.dataset.kind===state.kind) return;
+    state.kind = b.dataset.kind; state.monthsOpen = false; layout(true);
   });
-  $("largeRow").addEventListener("click", function(e){
-    var b = e.target.closest("button"); if(!b || b.disabled || +b.dataset.i===state.largeIdx) return;
-    state.largeIdx = +b.dataset.i; state.rateEdited = false;
+  termChipsEl.addEventListener("click", function(e){
+    var b = e.target.closest("button"); if(!b || b.disabled) return;
+    if(b.dataset.m){ state.months = +b.dataset.m; calc(true); return; } /* calc 會重繪格子上的實際月數 */
+    if(b.dataset.large){ clickLarge(); return; }
+    var i = +b.dataset.i;
+    if(state.largeIdx<0 && i===state.termIdx[state.kind]){
+      /* 已選的級距格子再點一次：展開／收起月數列（比照大額格子） */
+      if(TERMS[state.kind][i].months.length > 1){
+        state.monthsOpen = !state.monthsOpen;
+        if(state.monthsOpen) state.largeOpen = false;
+        buildTerms();
+      }
+      return;
+    }
+    state.termIdx[state.kind] = i; state.largeIdx = -1;
+    state.largeOpen = false;
+    /* 選級距期別即展開月數列，且不預設月數，一定要選實際月數才出結果 */
+    var nt = TERMS[state.kind][i];
+    state.monthsOpen = nt.months.length > 1;
+    state.months = state.monthsOpen ? null : nt.months[0];
     buildTerms(); syncModeSeg(); refreshRate(); calc(true);
   });
-  $("monthsRow").addEventListener("click", function(e){
-    var b = e.target.closest("button"); if(!b) return;
-    state.months = +b.dataset.m; buildMonths(); calc(true);
+  largeToggleEl.addEventListener("click", clickLarge);
+  largeRowEl.addEventListener("click", function(e){
+    var b = e.target.closest("button"); if(!b || b.disabled || +b.dataset.i===state.largeIdx) return;
+    state.largeIdx = +b.dataset.i; state.monthsOpen = false;
+    buildTerms(); syncModeSeg(); refreshRate(); calc(true);
   });
-  $("modeSeg").addEventListener("click", function(e){
+  modeSegEl.addEventListener("click", function(e){
     var b = e.target.closest("button"); if(!b || b.disabled) return;
     modeBeforeLarge = null;
     if(b.dataset.mode===state.mode) return;
-    state.mode = b.dataset.mode; state.rateEdited = false;
+    state.mode = b.dataset.mode;
     syncModeSeg(); refreshRate(); calc(true);
   });
-  $("methodSeg").addEventListener("click", function(e){
+  methodSegEl.addEventListener("click", function(e){
     var b = e.target.closest("button"); if(!b) return;
     state.method = b.dataset.method;
-    document.querySelectorAll("#methodSeg button").forEach(function(x){
-      x.setAttribute("aria-pressed", String(x===b));
+    methodBtns.forEach(function(x){
+      x.setAttribute("aria-checked", String(x===b));
     });
+    syncRadios();
     syncAmountMode();
     calc(true);
   });
-  $("amtQuick").addEventListener("click", function(e){
+  amtQuickEl.addEventListener("click", function(e){
     var b = e.target.closest("button"); if(!b) return;
     principalEl.value = (+b.dataset.amt).toLocaleString("zh-TW"); calc(true);
   });
+  principalEl.addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ e.preventDefault(); principalEl.blur(); }
+  });
   principalEl.addEventListener("input", function(){
-    var digits = principalEl.value.replace(/[^0-9]/g,"").slice(0,12);
-    principalEl.value = digits ? (+digits).toLocaleString("zh-TW") : "";
+    var raw = principalEl.value;
+    /* 貼上防呆：全形數字、萬／千單位、小數點先換算成整數金額再格式化 */
+    if(/[０-９．。億亿萬万千]/.test(raw) || raw.indexOf(".") >= 0){
+      var amt = parseAmtText(raw);
+      var digitsOnly = String(amt).slice(0,12);
+      principalEl.value = amt>0 ? (+digitsOnly).toLocaleString("zh-TW") : "";
+      try{ principalEl.setSelectionRange(principalEl.value.length, principalEl.value.length); }catch(e){}
+      calc();
+      return;
+    }
+    /* 重排千分位後把游標放回原處（以游標前的數字個數定位），
+       在金額中間改字時游標不跳到最後 */
+    var caret = principalEl.selectionStart == null ? raw.length : principalEl.selectionStart;
+    var digitsBefore = raw.slice(0, caret).replace(/[^0-9]/g,"").length;
+    var digits = raw.replace(/[^0-9]/g,"").slice(0,12);
+    if(digitsBefore > digits.length) digitsBefore = digits.length;
+    var formatted = digits ? (+digits).toLocaleString("zh-TW") : "";
+    principalEl.value = formatted;
+    var pos = 0, seen = 0;
+    while(pos < formatted.length && seen < digitsBefore){
+      if(/[0-9]/.test(formatted[pos])) seen++;
+      pos++;
+    }
+    try{ principalEl.setSelectionRange(pos, pos); }catch(e){}
     calc();
   });
-  rateEl.addEventListener("input", function(){ state.rateEdited = true; calc(); });
+  document.addEventListener("keydown", function(e){
+    var keys = ["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home","End"];
+    if(keys.indexOf(e.key) < 0) return;
+    var btn = e.target.closest ? e.target.closest('button[role="radio"]') : null;
+    if(!btn) return;
+    var group = btn.parentElement;
+    if(!group || group.getAttribute("role")!=="radiogroup") return;
+    var radios = Array.prototype.filter.call(group.children, function(el){
+      return el.tagName==="BUTTON" && el.getAttribute("role")==="radio" && !el.disabled;
+    });
+    var idx = radios.indexOf(btn);
+    if(idx < 0 || radios.length < 2) return;
+    var isGrid = group===termChipsEl;
+    var next = idx;
+    if(e.key==="ArrowRight" || (e.key==="ArrowDown" && !isGrid)) next = (idx+1) % radios.length;
+    else if(e.key==="ArrowLeft" || (e.key==="ArrowUp" && !isGrid)) next = (idx-1+radios.length) % radios.length;
+    else if(e.key==="ArrowDown") next = Math.min(idx+5, radios.length-1);
+    else if(e.key==="ArrowUp") next = Math.max(idx-5, 0);
+    else if(e.key==="Home") next = 0;
+    else if(e.key==="End") next = radios.length-1;
+    if(next === idx) return;
+    e.preventDefault();
+    var target = radios[next];
+    target.focus({preventScroll:true});
+    if(target.getAttribute("aria-checked")!=="true") target.click();
+  });
   dateEl.addEventListener("change", function(){ calc(true); });
+  /* 存入日清空後離開欄位自動補回今天，到期日不會默默消失 */
+  dateEl.addEventListener("blur", function(){
+    if(dateEl.value) return;
+    var t = new Date();
+    dateEl.value = t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+    calc();
+  });
   cancelEl.addEventListener("change", function(){ calcEarly(true); });
-  $("clearBtn").addEventListener("click", function(){
+  function onDetailsToggle(card){
+    if(!card.open) return;
+    var summary = card.querySelector("summary");
+    document.documentElement.style.setProperty("--summary-h", summary.offsetHeight + "px");
+    requestAnimationFrame(function(){
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      summary.scrollIntoView({block:"start", behavior: reduce ? "auto" : "smooth"});
+    });
+  }
+  earlyCardEl.addEventListener("toggle", function(){
+    if(earlyCardEl.open && earlyDirty) calcEarly(false);
+    onDetailsToggle(earlyCardEl);
+  });
+  rateCardEl.addEventListener("toggle", function(){ onDetailsToggle(rateCardEl); });
+  /* 12 金額欄點下去自動全選，方便整筆重打；已聚焦時再點中間照常放游標改字 */
+  var principalJustFocused = false, principalFocusAt = 0;
+  principalEl.addEventListener("focus", function(){
+    principalJustFocused = true;
+    principalFocusAt = Date.now();
+    if(principalEl.value) setTimeout(function(){
+      if(document.activeElement === principalEl) principalEl.select();
+    }, 0);
+  });
+  principalEl.addEventListener("click", function(){
+    if(principalJustFocused && Date.now() - principalFocusAt < 1000 && principalEl.value) principalEl.select();
+    principalJustFocused = false;
+  });
+  principalEl.addEventListener("blur", function(){ principalJustFocused = false; });
+  clearBtnEl.addEventListener("click", function(){
     principalEl.value = ""; calc(true);
   });
-  window.addEventListener("resize", fitResult);
+  window.addEventListener("resize", function(){
+    lastFitKey = null; fitResult();
+    var openSummary = document.querySelector("details[open] summary");
+    if(openSummary) document.documentElement.style.setProperty("--summary-h", openSummary.offsetHeight + "px");
+  });
 
   /* ---- rate table ---- */
-  function termRows(list){
-    return list.map(function(t){
-      return "<tr><td>"+t.label+"</td><td>"+(t.fixed==null?"—":t.fixed.toFixed(3))+"</td><td>"+t.floating.toFixed(3)+"</td></tr>";
+  function termRows(kind){
+    return TERMS[kind].map(function(t,i){
+      return '<tr data-kind="'+kind+'" data-idx="'+i+'"><td>'+t.label+'</td><td data-mode="fixed">'
+        +(t.fixed==null?"—":t.fixed.toFixed(3))+'</td><td data-mode="floating">'+t.floating.toFixed(3)+"</td></tr>";
     }).join("");
   }
-  var largeRows = LARGE.map(function(t){
-    return "<tr><td>"+t.label+"</td><td>—</td><td>"+t.floating.toFixed(3)+"</td></tr>";
-  }).join("");
-  $("rateTable").innerHTML =
+  function largeRows(kind){
+    return LARGE.map(function(t,i){
+      return '<tr data-kind="'+kind+'" data-large="'+i+'"><td>'+t.label+'</td><td data-mode="fixed">—</td><td data-mode="floating">'+t.floating.toFixed(3)+"</td></tr>";
+    }).join("");
+  }
+  rateTableEl.innerHTML =
     '<p class="tbltitle">支票與活期存款（年息 %）</p><table>'
     + DEMAND.map(function(d){ return "<tr><td>"+d.name+"</td><td>"+(d.rate==null?"不計息":d.rate.toFixed(3))+"</td></tr>"; }).join("")
     + '</table>'
     + '<p class="tbltitle">定期存款（年息 %）</p><table><tr><th>期別</th><th>固定</th><th>機動</th></tr>'
-    + termRows(TERMS.term) + largeRows + '</table>'
+    + termRows("term") + largeRows("term") + '</table>'
     + '<p class="tbltitle">定期儲蓄存款（年息 %）</p><table><tr><th>期別</th><th>固定</th><th>機動</th></tr>'
-    + termRows(TERMS.saving) + largeRows + '</table>'
+    + termRows("saving") + largeRows("saving") + '</table>'
     + '<p class="src">大額為 14 個月機動利率，依金額級距適用。資料來源：'
     + '<a href="https://tsc.scu.org.tw/tscm042.shtml" target="_blank" rel="noopener">淡水信用合作社官網牌告利率</a>'
     + '，試算結果僅供參考，實際利息以本社系統計算為準。</p>';
+  rateRows = Array.prototype.map.call(rateTableEl.querySelectorAll("tr[data-kind]"), function(tr){
+    return { tr: tr, kind: tr.dataset.kind, idx: tr.dataset.idx, large: tr.dataset.large,
+             cells: tr.querySelectorAll("td[data-mode]") };
+  });
 
+  $("pageFooter").textContent = "利率生效：" + RATE_EFFECTIVE + "・資料更新：" + LAST_SYNC + "・© 2026 庭瑋";
   /* default start date = today (no autofocus) */
   var now = new Date();
   dateEl.value = now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
-  cancelEl.value = dateEl.value;
+  /* 解約日先空白：提示「選解約日後自動試算」與欄位一致，不預填今天 */
   principalEl.value = "1,000,000";
   layout(true);
 })();
