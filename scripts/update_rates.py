@@ -79,9 +79,13 @@ def js_block(effective, demand, term, saving):
     def pair(label, months, key, src):
         f, fl = src[key]
         return f'      {{label:"{label}", months:[{months}], fixed:{f:.3f}, floating:{fl:.3f}}}'
+    today = datetime.now(timezone(timedelta(hours=8))).strftime("%Y/%m/%d")
     lines = [
-        f"  /* 淡水信用合作社牌告利率（年息 %），生效日 {effective}",
-        f"     來源：{URL} */",
+        "  /* 淡水信用合作社牌告利率（年息 %）",
+        f"     來源：{URL}",
+        "     更新利率時只改下面兩個日期，頁尾自動帶入（格式各自保留、不統一） */",
+        f'  var RATE_EFFECTIVE = "{effective}";',
+        f'  var LAST_SYNC = "{today}";',
         "  var DEMAND = [",
         '    {id:"checking",name:"支票存款", rate:null},',
         f'    {{id:"demand",  name:"活期存款", rate:{demand["活期存款"]:.3f}}},',
