@@ -71,7 +71,7 @@
   .seg button:active{transform:scale(.98)}
   .seg button[aria-checked="true"]{background:#065f31;color:#fff;box-shadow:0 2px 6px rgba(6,95,49,.25)}
   /* 固定／機動（小切換）圓角跟種類、期別統一，不再用膠囊形 */
-  .seg.small{border-radius:11px;padding:2px;gap:3px}
+  .seg.small{padding:2px;gap:3px}
   .seg.small button{flex:none;min-height:calc(var(--h-small) - 4px);padding:2px 11px;border-radius:8px;font-size:var(--fs)}
   .seg.small button:disabled{cursor:default}
   
@@ -1189,7 +1189,7 @@
     onDetailsToggle(earlyCardEl);
   });
   rateCardEl.addEventListener("toggle", function(){ onDetailsToggle(rateCardEl); });
-  /* 12 金額欄點下去自動全選，方便整筆重打；已聚焦時再點中間照常放游標改字 */
+  /* 金額欄點下去自動全選，方便整筆重打；已聚焦時再點中間照常放游標改字 */
   var principalJustFocused = false, principalFocusAt = 0;
   principalEl.addEventListener("focus", function(){
     principalJustFocused = true;
