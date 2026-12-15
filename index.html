@@ -141,7 +141,7 @@
   details[open] summary::after{transform:rotate(180deg)}
   /* 展開後標題固定在頂部，捲到下面想收起不用捲回去 */
   details[open] summary{position:sticky;top:0;z-index:15;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 1px 0 #edf2ee}
-  .tblwrap{padding:0 16px 16px}
+  .tblwrap{padding:0 16px 13px}
   table{width:100%;border-collapse:collapse;font-size:var(--fs);font-variant-numeric:tabular-nums}
   th,td{padding:7px 6px;text-align:right;border-bottom:1px solid #edf2ee}
   th:first-child,td:first-child{text-align:left}
@@ -154,27 +154,27 @@
   tr.current td:last-child{border-radius:0 6px 6px 0}
   tr.current td.rate-on{background:#cfe6d6}
   /* 提前解約 */
-  .earlyBody{padding:2px 16px 16px}
+  .earlyBody{padding:2px 16px 13px}
   .earlyBody .field{margin-bottom:10px}
-  .erow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px solid #edf2ee;font-size:var(--fs)}
+  .erow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;border-bottom:1px solid #edf2ee;font-size:var(--fs)}
   .erow .k{color:#41604d;font-weight:600;white-space:nowrap}
   .erow .v{font-weight:700;color:#14301f;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
   .erow .v small{display:block;font-weight:400;color:#5f7265;font-size:var(--fs);margin-top:1px}
   .erow.deduct .v{color:#c1121f}
-  .erow.total{border-bottom:0;padding-top:11px}
+  .erow.total{border-bottom:0;padding-top:9px}
   .erow.total .k{color:#065f31}
   .erow.total .v{font-size:1.3rem;font-weight:800;color:#065f31}
   .earlyMsg{margin:4px 0 0;font-size:.9rem;line-height:1.65;color:#41604d}
   .earlyMsg b{color:#14301f}
   .earlyTax{margin:8px 0 0;font-size:var(--fs);color:#41604d;line-height:1.6;text-align:right}
   .earlyTax b{color:#065f31}
-  .src{font-size:var(--fs);color:#5f7265;line-height:1.6;margin:12px 0 0}
+  .src{font-size:var(--fs);color:#5f7265;line-height:1.6;margin:10px 0 0}
   .src a{color:#065f31;font-weight:600}
   footer{text-align:center;font-size:min(.72rem,3.3vw);color:#68776c;margin-top:auto;padding-top:clamp(12px,2vh,18px);letter-spacing:.03em;line-height:1.55;white-space:nowrap}
 
   /* 底部固定結果條 */
   .resultbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:radial-gradient(420px 200px at 98% -40%,rgba(246,146,60,.28),rgba(246,146,60,0) 70%),linear-gradient(135deg,#065f31 0%,#044a26 100%);color:#fff;border-top:3px solid #f62425;box-shadow:0 -4px 18px rgba(6,60,35,.25);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
-  .resultbar .inner{max-width:580px;margin:0 auto;padding:6px 16px 7px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+  .resultbar .inner{max-width:580px;margin:0 auto;padding:5px 16px 6px;display:flex;align-items:center;justify-content:space-between;gap:14px}
   .resultbar .blabel{font-size:.68rem;letter-spacing:.1em;color:#b9dcc6;font-weight:700}
   .resultbar .binterest{font-size:1.3rem;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
   .resultbar .cur{font-weight:700;margin-right:5px;color:#b9dcc6}
@@ -183,7 +183,7 @@
   .resultbar .bright{text-align:right;min-width:0}
   .resultbar .btotal{font-size:1rem;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
 
-  /* 高螢幕手機：間距與按鈕隨螢幕高度略放大填滿畫面；矮螢幕（約 667px 以下）維持原尺寸。
+  /* 手機：比照工具較矮格子，高度間距縮小約18%、字體不變；矮螢幕維持原尺寸。
      用 vh 漸進放大而非跳階，且保留展開月數／大額列的高度，一屏仍看得完 */
   /* 重設鈕：標題右邊、垂直置中 */
 #resetBtn{flex:0 0 auto;margin-left:auto;align-self:center;width:30px;height:30px;padding:0;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#fff;font-size:1.05rem;line-height:1;display:grid;place-items:center}
@@ -204,21 +204,21 @@
 /* 年利率純顯示無外框，空白顯示 —%，不可改 */
 @media (max-width:700px){
   :root{--field-h:clamp(30px,calc(2.3vh + 10px),32px)}
-    :root{--sp-field:clamp(8px,calc(2.1vh - 9px),15px);--sp-card:clamp(7.5px,calc(2.6vh - 11px),18px);
-      --sp-cardpad:clamp(10px,calc(3.2vh - 12px),24px);--sp-label:clamp(4px,calc(1.3vh - 4.5px),10px);
-      --sp-chip:clamp(6px,calc(1.8vh - 6px),13px)}
-    header{padding-top:clamp(7px,calc(2vh - 7px),17px);padding-bottom:clamp(6px,calc(1.7vh - 5px),15px)}
+    :root{--sp-field:clamp(8px,calc(2.1vh - 9px),15px);--sp-card:clamp(7.5px,calc(2.1vh - 9px),15px);
+      --sp-cardpad:clamp(10px,calc(2.6vh - 10px),19px);--sp-label:clamp(4px,calc(1.05vh - 3.5px),8px);
+      --sp-chip:clamp(6px,calc(1.45vh - 5px),10px)}
+    header{padding-top:clamp(7px,calc(1.6vh - 5.5px),14px);padding-bottom:clamp(6px,calc(1.4vh - 4px),12px)}
     .money input{font-size:clamp(1.25rem,calc(.9vh + 14px),1.25rem);
-      padding-top:clamp(4px,calc(1.5vh - 6px),9px);padding-bottom:clamp(4px,calc(1.5vh - 6px),9px)}
+      padding-top:clamp(4px,calc(1.2vh - 5px),7px);padding-bottom:clamp(4px,calc(1.2vh - 5px),7px)}
     .quick button{min-height:clamp(29px,calc(3vh + 1px),34px)}
     .seg button{min-height:clamp(34px,calc(3.3vh + 3px),41px)}
-    .seg.small button{min-height:clamp(27px,calc(3.3vh + 4px),38px)}
-    .terms button,.largeRow button{min-height:clamp(32px,calc(3.8vh + 4px),48px)}
-    .largeToggle{min-height:clamp(30px,calc(4vh + 2px),46px)}
-    .plain input,.plain .rateValue{padding-top:clamp(4px,calc(1.4vh - 5.5px),8px);padding-bottom:clamp(4px,calc(1.4vh - 5.5px),8px)}
-    .detail{margin-top:clamp(8px,calc(1.8vh - 5px),14px);--dp:clamp(7px,calc(1.6vh - 4px),12px)}
-    details summary{min-height:clamp(41px,calc(3.8vh + 17px),60px)}
-    footer{padding-top:clamp(13px,calc(2.6vh - 5px),28px)}
+    .seg.small button{min-height:clamp(27px,calc(2.7vh + 3px),31px)}
+    .terms button,.largeRow button{min-height:clamp(32px,calc(3.1vh + 3px),39px)}
+    .largeToggle{min-height:clamp(30px,calc(3.3vh + 1.5px),37px)}
+    .plain input,.plain .rateValue{padding-top:clamp(4px,calc(1.15vh - 4.5px),6px);padding-bottom:clamp(4px,calc(1.15vh - 4.5px),6px)}
+    .detail{margin-top:clamp(8px,calc(1.45vh - 4px),11px);--dp:clamp(7px,calc(1.3vh - 3px),10px)}
+    details summary{min-height:clamp(41px,calc(3.1vh + 14px),49px)}
+    footer{padding-top:clamp(13px,calc(2.1vh - 4px),22px)}
   }
   /* 日期欄日曆圖示改深綠，跟主題一致 */
   input[type="date"]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.85;filter:invert(24%) sepia(72%) saturate(1200%) hue-rotate(108deg) brightness(92%) contrast(96%)}
