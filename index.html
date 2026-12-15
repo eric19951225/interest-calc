@@ -825,12 +825,12 @@
     lastFitKey = key;
     bInterestEl.style.fontSize = "";
     bTotalWrapEl.style.fontSize = "";
-    var avail = resultInnerEl.clientWidth - 32 - 14; /* 左右 padding 16+16、gap 14 */
+    var avail = resultInnerEl.clientWidth - 24 - 14; /* 左右 padding 12+12、gap 14 */
     if(avail <= 0){ measureResultBar(); return; }
     var need = bInterestEl.scrollWidth + bTotalWrapEl.scrollWidth;
     if(need <= avail){ measureResultBar(); return; }
     var scale = Math.max(0.5, avail / need);
-    bInterestEl.style.fontSize = (1.3 * scale) + "rem";
+    bInterestEl.style.fontSize = (1.22 * scale) + "rem";
     bTotalWrapEl.style.fontSize = scale + "rem";
     measureResultBar();
   }
