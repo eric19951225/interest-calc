@@ -70,7 +70,7 @@
   .seg button{position:relative;z-index:1;flex:1;border:0;background:transparent;border-radius:8px;min-height:34px;padding:4px;font-size:var(--fs);font-weight:600;color:#41604d;transition:background-color .12s ease,color .12s ease,transform .12s ease}
   .seg button:active{transform:scale(.98)}
   .seg button[aria-checked="true"]{background:#065f31;color:#fff;box-shadow:0 2px 6px rgba(6,95,49,.25)}
-  /* 固定／機動（與計息方式同款小切換）圓角跟種類、期別統一，不再用膠囊形 */
+  /* 固定／機動（小切換）圓角跟種類、期別統一，不再用膠囊形 */
   .seg.small{border-radius:11px;padding:3px;gap:3px}
   .seg.small button{flex:none;min-height:27px;padding:2px 11px;border-radius:8px;font-size:var(--fs)}
   .seg.small button:disabled{cursor:default}
@@ -199,8 +199,7 @@
 
 .terms>button[aria-checked="true"],.terms>button.largeChip[aria-pressed="true"]{background:#065f31;border-color:#065f31;color:#fff}
 .terms .monthsRow{position:relative;z-index:2}
-/* 計息方式：灰底軌道三格，比照種類（.seg），與存入日同寬（同一欄） */
-.methodRow{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:14px;align-items:center}
+/* 計息方式：與種類同為 inlinerow，標籤左、灰底軌道靠右滿版三格平分 */
  #methodSeg button{padding-left:0;padding-right:0;white-space:nowrap}
 /* 年利率純顯示無外框，空白顯示 —%，不可改 */
 @media (max-width:700px){
@@ -303,7 +302,7 @@
     </div>
 
     <div class="field" id="methodField">
-      <div class="methodRow">
+      <div class="inlinerow">
         <p class="label" id="methodLabel">計息方式</p>
         <div class="seg" id="methodSeg" role="radiogroup" aria-labelledby="methodLabel">
           <span class="thumb" aria-hidden="true"></span>
