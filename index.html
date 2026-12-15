@@ -199,12 +199,8 @@
 
 .terms>button[aria-checked="true"],.terms>button.largeChip[aria-pressed="true"]{background:#065f31;border-color:#065f31;color:#fff}
 .terms .monthsRow{position:relative;z-index:2}
-/* 計息方式：三格連一起、實線隔開，與存入日同寬（同一欄）同高（--field-h） */
+/* 計息方式：灰底軌道三格，比照種類（.seg），與存入日同寬（同一欄） */
 .methodRow{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:14px;align-items:center}
-#methodSeg{height:var(--field-h);padding:0;gap:0;background:#f4f8f5;border:1.5px solid #b9cec0;border-radius:11px;overflow:hidden}
-#methodSeg .thumb{border-radius:0}
-#methodSeg button{height:100%;min-height:0;padding:0;border-radius:0}
-#methodSeg button+button{border-left:1.5px solid #b9cec0}
 /* 年利率純顯示無外框，空白顯示 —%，不可改 */
 @media (max-width:700px){
   :root{--field-h:clamp(30px,calc(2.8vh + 11px),38px)}
@@ -332,7 +328,7 @@
         </div>
       </div>
     </div>
-    <div class="detail" id="detail">請輸入金額、選期別與計息方式，自動試算</div>
+    <div class="detail" id="detail">定期儲蓄存款・機動<br>輸入金額、選期別與計息方式後自動試算</div>
   </section>
 
   <section class="card duoCard" aria-label="提前解約與牌告利率">
@@ -696,11 +692,11 @@
     var t = currentTerm(), m = state.months;
     var kindName = state.kind==="term" ? "定期存款" : "定期儲蓄存款";
     var modeName = state.mode==="fixed" ? "固定" : "機動";
-    var methodName = state.kind!=="saving" ? "單利" : !state.method ? "計息方式未選"
+    var methodName = state.kind!=="saving" ? "單利" : !state.method ? ""
       : state.method==="compound" ? "整存整付月複利"
       : state.method==="simple" ? "存本取息單利" : "零存整付月複利";
-    return kindName+"・"+(t ? t.label : "期別未選")+((t && t.months.length>1 && m!=null) ? "（<b>"+m+"</b> 個月）" : "")
-      +"・"+modeName+(rate==null ? "" : "<b>"+rate.toFixed(3)+"%</b>")+"・"+methodName;
+    return kindName+(t ? "・"+t.label : "")+((t && t.months.length>1 && m!=null) ? "（<b>"+m+"</b> 個月）" : "")
+      +"・"+modeName+(rate==null ? "" : "<b>"+rate.toFixed(3)+"%</b>")+(methodName ? "・"+methodName : "");
   }
   function taxParts(tx){
     var parts = [];
@@ -768,7 +764,7 @@
     if(state.kind==="saving" && !state.method) missing.push("選計息方式");
     if(missing.length || rate<=0){
       dashResult();
-      if(missing.length) setDetail(conditionText(rate || null)+"<br>請"+missing.join("、")+"，自動試算");
+      if(missing.length) { var hint = missing.length>1 && missing[missing.length-1]==="選計息方式" ? missing.slice(0,-1).join("、")+"與計息方式" : missing.join("、"); setDetail(conditionText(rate || null)+"<br>"+hint+"後自動試算"); }
       else if(rate<=0) setDetail("請確認年利率");
       else setDetail(conditionText(rate)+"<br>"
         + (state.months==null ? "輸入金額並選實際月數後自動試算"
