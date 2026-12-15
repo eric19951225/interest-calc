@@ -27,7 +27,7 @@
   button,input{font:inherit}
   button{cursor:pointer;touch-action:manipulation}
   [hidden]{display:none!important}
-  :root{--fs:.9rem;--field-h:28px;--sp-field:8px;--sp-card:8px;--sp-cardpad:10px;--sp-label:3px;--sp-chip:6px}
+  /* 各工具高度分開：金額最高、本金快捷矮、種類/計息軌道與期別/存入日中、固定機動小 */   :root{--fs:.9rem;--h-amount:58px;--h-quick:34px;--h-seg:46px;--h-term:44px;--h-small:32px;--h-date:46px;--sp-field:14px;--sp-card:12px;--sp-cardpad:14px;--sp-label:6px;--sp-chip:8px}
   /* 高螢幕時頁尾推近底部（結果條上方），空白留作夕陽背景；內容較高時照常捲動 */
   .wrap{position:relative;z-index:1;max-width:580px;margin:0 auto;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding:0 12px calc(var(--result-h,74px) + 10px)}
 
@@ -49,7 +49,7 @@
   .inlinerow .quick,.inlinerow .seg{flex:1;min-width:0}
 
   /* 本金 */
-  .money{display:flex;align-items:center;border:1.5px solid #cfddd3;border-radius:11px;padding:0 8px 0 14px;background:#fbfdfb}
+  .money{height:var(--h-amount);display:flex;align-items:center;border:1.5px solid #cfddd3;border-radius:11px;padding:0 8px 0 14px;background:#fbfdfb}
   .money:focus-within{border-color:#065f31;box-shadow:0 0 0 3px rgba(6,95,49,.14)}
   .money .cur{font-weight:700;color:#065f31;margin-right:8px;white-space:nowrap}
   .money input{flex:1;min-width:0;border:0;background:transparent;outline:0;font-size:1.25rem;font-weight:800;padding:4px 0;color:#14301f;font-variant-numeric:tabular-nums}
@@ -61,37 +61,37 @@
   .clearx.is-hidden{visibility:hidden;pointer-events:none}
   .amtRow{margin-top:var(--sp-chip)}
 .quick{display:flex;gap:var(--sp-chip)}
-  .quick button{flex:1;border:1.5px solid #d7e5db;background:#f4f8f5;border-radius:10px;min-height:29px;padding:2px;font-size:var(--fs);font-weight:600;color:#41604d;white-space:nowrap;transition:transform .12s ease,background-color .12s ease}
+  .quick button{flex:1;border:1.5px solid #d7e5db;background:#f4f8f5;border-radius:10px;min-height:var(--h-quick);padding:2px;font-size:var(--fs);font-weight:600;color:#41604d;white-space:nowrap;transition:transform .12s ease,background-color .12s ease}
   .quick button:active{transform:scale(.97);background:#e4efe7}
   .quick button[aria-pressed="true"]{background:#065f31;border-color:#065f31;color:#fff;box-shadow:0 2px 6px rgba(6,95,49,.25)}
 
   /* 分段切換 */
   .seg{position:relative;display:flex;background:#e9f1ec;touch-action:pan-y;border-radius:11px;padding:3px;gap:4px}
-  .seg button{position:relative;z-index:1;flex:1;border:0;background:transparent;border-radius:8px;min-height:34px;padding:4px;font-size:var(--fs);font-weight:600;color:#41604d;transition:background-color .12s ease,color .12s ease,transform .12s ease}
+  .seg button{position:relative;z-index:1;flex:1;border:0;background:transparent;border-radius:8px;min-height:calc(var(--h-seg) - 6px);padding:4px;font-size:var(--fs);font-weight:600;color:#41604d;transition:background-color .12s ease,color .12s ease,transform .12s ease}
   .seg button:active{transform:scale(.98)}
   .seg button[aria-checked="true"]{background:#065f31;color:#fff;box-shadow:0 2px 6px rgba(6,95,49,.25)}
   /* 固定／機動（小切換）圓角跟種類、期別統一，不再用膠囊形 */
   .seg.small{border-radius:11px;padding:2px;gap:3px}
-  .seg.small button{flex:none;min-height:27px;padding:2px 11px;border-radius:8px;font-size:var(--fs)}
+  .seg.small button{flex:none;min-height:calc(var(--h-small) - 4px);padding:2px 11px;border-radius:8px;font-size:var(--fs)}
   .seg.small button:disabled{cursor:default}
   
 
-  /* 期別矮格 */
+  /* 期別格（中高） */
   .terms{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--sp-chip)}
-  .terms button{border:1.5px solid #d7e5db;background:#f4f8f5;border-radius:10px;min-height:32px;padding:3px 2px;font-size:var(--fs);font-weight:600;color:#2c4636;white-space:nowrap;transition:background-color .12s ease,color .12s ease,transform .12s ease}
+  .terms button{border:1.5px solid #d7e5db;background:#f4f8f5;border-radius:10px;min-height:var(--h-term);padding:3px 2px;font-size:var(--fs);font-weight:600;color:#2c4636;white-space:nowrap;transition:background-color .12s ease,color .12s ease,transform .12s ease}
   .terms button:active{transform:scale(.97)}
   .terms button.largeChip{border-style:dashed;border-color:#b9cec0;color:#41604d;font-size:.70rem;letter-spacing:-.03em;padding:4px 0}
   .terms button.largeChip .chev{font-size:.58rem;margin-left:1px}
   @media (min-width:701px){.terms button.largeChip{font-size:var(--fs)}.terms button.largeChip.on{font-size:.72rem}.terms button.largeChip .chev{font-size:.72rem}}
   .terms button.largeChip.on{font-size:.60rem;letter-spacing:-.05em}
   .terms>button[aria-checked="true"],.terms>button.largeChip[aria-pressed="true"]{background:#065f31;border-color:#065f31;color:#fff}
-  .largeToggle{width:100%;margin-top:var(--sp-chip);border:1.5px dashed #b9cec0;background:#f4f8f5;border-radius:10px;min-height:30px;font-size:var(--fs);font-weight:600;color:#41604d;display:flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s ease,background-color .12s ease,border-color .12s ease,color .12s ease}
+  .largeToggle{width:100%;margin-top:var(--sp-chip);border:1.5px dashed #b9cec0;background:#f4f8f5;border-radius:10px;min-height:36px;font-size:var(--fs);font-weight:600;color:#41604d;display:flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s ease,background-color .12s ease,border-color .12s ease,color .12s ease}
   .largeToggle:active{transform:scale(.98)}
   .largeToggle .chev{transition:transform .2s;color:#6b7a6f}
   .largeToggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
   .largeToggle.on{border-style:solid;border-color:#065f31;color:#065f31;background:#eef6f1;box-shadow:0 2px 6px rgba(6,95,49,.18)}
   .largeRow{display:flex;gap:var(--sp-chip);margin-top:6px}
-  .largeRow button{flex:1;min-width:0;border:1.5px solid #d7e5db;background:#f4f8f5;border-radius:10px;min-height:32px;padding:3px 2px;font-size:var(--fs);font-weight:600;color:#2c4636;white-space:nowrap;transition:transform .12s ease,background-color .12s ease,color .12s ease}
+  .largeRow button{flex:1;min-width:0;border:1.5px solid #d7e5db;background:#f4f8f5;border-radius:10px;min-height:var(--h-term);padding:3px 2px;font-size:var(--fs);font-weight:600;color:#2c4636;white-space:nowrap;transition:transform .12s ease,background-color .12s ease,color .12s ease}
   .largeRow button:active{transform:scale(.97)}
   .largeRow button[aria-checked="true"]{background:#065f31;border-color:#065f31;color:#fff;box-shadow:0 2px 6px rgba(6,95,49,.25)}
   .terms button.largeChip:disabled,.largeToggle:disabled{opacity:.4;cursor:default}
@@ -109,7 +109,7 @@
   .row2{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:14px}
   .row2 .field{min-width:0;margin-bottom:0}
   .row2 .label{white-space:nowrap}
-  .plain{height:var(--field-h);display:flex;align-items:center;border:1.5px solid #cfddd3;border-radius:11px;padding:0 11px;background:#fbfdfb}
+  .plain{height:var(--h-date);display:flex;align-items:center;border:1.5px solid #cfddd3;border-radius:11px;padding:0 11px;background:#fbfdfb}
   .plain:focus-within{border-color:#065f31;box-shadow:0 0 0 3px rgba(6,95,49,.14)}
   /* 年利率與日期（存入日／解約日）同為 16px：兩欄字體統一，且 iPhone 點日期欄不會自動放大畫面 */
   .plain input,.plain .rateValue{flex:1;min-width:0;width:100%;border:0;background:transparent;outline:0;font-size:1rem;font-weight:600;padding:4px 0;color:#14301f;font-variant-numeric:tabular-nums}
@@ -183,8 +183,8 @@
   .resultbar .bright{text-align:right;min-width:0}
   .resultbar .btotal{font-size:1rem;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
 
-  /* 手機：比照工具，格子再縮矮、間距再縮小。
-     固定矮格子／小間距，不隨螢幕高度放大，一屏看得完 */
+  /* 手機：各工具高度分開、間距透氣。
+     金額最高、快捷矮、軌道與期別／存入日中、固定機動小，一屏看得完 */
   /* 重設鈕：標題右邊、垂直置中 */
 #resetBtn{flex:0 0 auto;margin-left:auto;align-self:center;width:26px;height:26px;padding:0;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#fff;font-size:1.05rem;line-height:1;display:grid;place-items:center}
 #resetBtn:active{background:rgba(255,255,255,.3)}
@@ -203,18 +203,18 @@
  #methodSeg button{padding-left:0;padding-right:0;white-space:nowrap}
 /* 年利率純顯示無外框，空白顯示 —%，不可改 */
 @media (max-width:700px){
-  :root{--field-h:28px}
-    :root{--sp-field:8px;--sp-card:8px;
-      --sp-cardpad:10px;--sp-label:3px;
-      --sp-chip:6px}
+  /* 手機版沿用上方各工具高度，不再統一壓成 28px */
+    /* 間距沿用上方透氣設定
+      */
+     
     header{min-height:0;padding-top:5px;padding-bottom:4px}
-    .money{padding-top:2px;padding-bottom:2px}.money .clearx{width:24px;height:24px}.money input{font-size:1.18rem;line-height:1.2;
-      padding-top:2px;padding-bottom:2px;height:28px}
-    .quick button{min-height:26px;padding-top:2px;padding-bottom:2px;line-height:1.2}
-    .seg{padding:2px}.seg button{min-height:28px;padding-top:3px;padding-bottom:3px;line-height:1.2}
-    .seg.small button{min-height:24px}
-    .terms button,.largeRow button{min-height:28px}
-    .largeToggle{min-height:26px}
+    /* 金額沿用 --h-amount */.money .clearx{width:26px;height:26px}.money input{font-size:1.3rem;line-height:1.2;
+      padding-top:2px;padding-bottom:2px}
+    .quick button{line-height:1.2}
+    .seg button{line-height:1.2}
+    /* 固定／機動沿用 --h-small */
+    .terms button,.largeRow button{line-height:1.2}
+    /* 大額開關沿用基礎高度 */
     .plain input,.plain .rateValue{padding-top:3px;padding-bottom:3px}
     .detail{margin-top:7px;--dp:6px;line-height:1.4}
     details summary{min-height:36px;padding-top:5px;padding-bottom:5px;line-height:1.25}
