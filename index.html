@@ -59,7 +59,8 @@
   .clearx:active{transform:scale(.96);background:#dbe9df}
   /* 清除鈕預留位置：金額清空時只隱形不收起，版面不跳動 */
   .clearx.is-hidden{visibility:hidden;pointer-events:none}
-  .quick{display:flex;gap:7px;margin-top:var(--sp-chip)}
+  .amtRow{margin-top:var(--sp-chip)}
+.quick{display:flex;gap:7px;margin-top:var(--sp-chip)}
   .quick button{flex:1;border:1.5px solid #d7e5db;background:#f4f8f5;border-radius:10px;min-height:29px;padding:2px;font-size:var(--fs);font-weight:600;color:#41604d;white-space:nowrap;transition:transform .12s ease,background-color .12s ease}
   .quick button:active{transform:scale(.97);background:#e4efe7}
   .quick button[aria-pressed="true"]{background:#065f31;border-color:#065f31;color:#fff;box-shadow:0 2px 6px rgba(6,95,49,.25)}
@@ -265,7 +266,7 @@
         <input id="principal" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="輸入金額" aria-label="本金（新台幣）" />
         <button type="button" class="clearx" id="clearBtn" aria-label="清除金額">✕</button>
       </div>
-      <div class="inlinerow" style="margin-top:var(--sp-chip)">
+      <div class="inlinerow amtRow">
         <label class="label" id="principalLabel" for="principal">本金</label>
         <div class="quick" id="amtQuick">
           <button type="button" data-amt="100000" aria-pressed="false">10萬</button>
@@ -331,7 +332,7 @@
         </div>
       </div>
     </div>
-    <div class="detail" id="detail">輸入金額後自動試算</div>
+    <div class="detail" id="detail">請輸入金額、選期別與計息方式，自動試算</div>
   </section>
 
   <section class="card duoCard" aria-label="提前解約與牌告利率">
@@ -602,7 +603,7 @@
     var t = currentTerm();
     /* 比照大額級距列：點級距格子才展開月數列，再點一次收起，不一直佔高度；
        列本身由 buildTerms 插在第一排正下方 */
-    if(!(t.months.length > 1 && state.monthsOpen)) return "";
+    if(!t || !(t.months.length > 1 && state.monthsOpen)) return "";
     return '<div class="largeRow monthsRow" id="monthsRow" role="radiogroup" aria-label="實際月數"'
       + '>'
       + t.months.map(function(m){
@@ -772,15 +773,6 @@
       else setDetail(conditionText(rate)+"<br>"
         + (state.months==null ? "輸入金額並選實際月數後自動試算"
            : isInstallment() ? "輸入每月存入金額後自動試算" : "輸入金額後自動試算"));
-      maturityInterestR = null;
-      if(animate) pop(detailEl);
-      calcEarly(animate);
-      return;
-    }
-    /* 級距期別未選實際月數：不出結果，一定要選月數才試算 */
-    if(state.months==null){
-      dashResult();
-      setDetail(conditionText(rate)+"<br>請先選實際月數（"+t.months.join("、")+" 個月）");
       maturityInterestR = null;
       if(animate) pop(detailEl);
       calcEarly(animate);
@@ -1038,7 +1030,7 @@
     dateEl.value = isoDate(new Date());
     cancelEl.value = "";
     methodBtns.forEach(function(b){ b.setAttribute("aria-checked", "false"); });
-    syncRadios(methodSegEl);
+    syncRadios();
     document.querySelectorAll("details").forEach(function(d){ d.open = false; });
     lastDetailHtml = null;
     layout(true);
@@ -1255,8 +1247,7 @@
 
   $("pageFooter").textContent = "利率生效：" + RATE_EFFECTIVE + "・資料更新：" + LAST_SYNC + "・© 2026 庭瑋";
   /* default start date = today (no autofocus) */
-  var now = new Date();
-  dateEl.value = now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+  dateEl.value = isoDate(new Date());
   /* 解約日先空白：提示「選解約日後自動試算」與欄位一致，不預填今天 */
   principalEl.value = "";
   layout(true);
