@@ -4,13 +4,16 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
-<link rel="icon" href="data:," />
+<link rel="manifest" href="manifest.json?v=3" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=3" />
+<link rel="apple-touch-icon" href="icon-192.png?v=3" />
 <meta name="theme-color" content="#065f31" />
 <title>淡信利息試算</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html{font-size:16px}
-  body{margin:0;overflow-x:clip;background:#f7f3ea;color:#1c2a21;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif}
+  /* 停用下拉重新整理（overscroll） */
+html{font-size:16px;overscroll-behavior:none}
+  body{margin:0;overflow-x:clip;overscroll-behavior:none;background:#f7f3ea;color:#1c2a21;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif}
   /* 淡水夕陽背景層（比照分行工具）：固定在畫面後方，只用淡色，不擋內容、不佔高度 */
   .sunset-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
     background:radial-gradient(900px 480px at 82% 108%,rgba(246,146,60,.30),rgba(246,146,60,0) 62%),linear-gradient(180deg,#f4f8f5 0%,#f9f3ea 52%,#fde9d2 100%)}
@@ -360,7 +363,7 @@
   </details>
   </section>
 
-  <footer id="pageFooter">利率生效：115/08/15・最後同步：2026/12/13・© 2026 庭瑋</footer>
+  <footer id="pageFooter">利率生效：115/08/15・資料更新：2026/12/15・© 2026 庭瑋</footer>
 </div>
 
 <div class="resultbar" aria-live="polite" aria-atomic="true">
@@ -1365,7 +1368,7 @@
              cells: tr.querySelectorAll("td[data-mode]") };
   });
 
-  $("pageFooter").textContent = "利率生效：" + RATE_EFFECTIVE + "・最後同步：" + LAST_SYNC + "・© 2026 庭瑋";
+  $("pageFooter").textContent = "利率生效：" + RATE_EFFECTIVE + "・資料更新：" + LAST_SYNC + "・© 2026 庭瑋";
   window.addEventListener("load", function(){ syncSegThumbs(true); });
   /* 預設：機動、定期儲蓄、存入日當日，金額與期別空白（no autofocus） */
   dateEl.value = todayStr();
@@ -1373,6 +1376,14 @@
   principalEl.value = "";
   layout(true);
 })();
+</script>
+<script>
+/* 網站版：註冊 Service Worker（PWA） */
+if("serviceWorker" in navigator){
+  window.addEventListener("load",function(){
+    navigator.serviceWorker.register("sw.js?v=4").catch(function(){});
+  });
+}
 </script>
 </body>
 </html>
