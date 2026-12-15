@@ -143,7 +143,7 @@
   details[open] summary{position:sticky;top:0;z-index:15;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 1px 0 #edf2ee}
   .tblwrap{padding:0 16px 16px}
   table{width:100%;border-collapse:collapse;font-size:var(--fs);font-variant-numeric:tabular-nums}
-  th,td{padding:8px 6px;text-align:right;border-bottom:1px solid #edf2ee}
+  th,td{padding:7px 6px;text-align:right;border-bottom:1px solid #edf2ee}
   th:first-child,td:first-child{text-align:left}
   th{position:sticky;top:var(--summary-h,46px);z-index:5;background:#fff;color:#065f31;font-size:var(--fs);letter-spacing:.04em;border-bottom:2px solid #d7e5db}
   .tbltitle{font-weight:700;color:#2c4636;margin:14px 0 4px;font-size:.9rem}
@@ -170,7 +170,7 @@
   .earlyTax b{color:#065f31}
   .src{font-size:var(--fs);color:#5f7265;line-height:1.6;margin:12px 0 0}
   .src a{color:#065f31;font-weight:600}
-  footer{text-align:center;font-size:min(.72rem,3.3vw);color:#68776c;margin-top:auto;padding-top:clamp(12px,2vh,18px);letter-spacing:.03em;line-height:1.7;white-space:nowrap}
+  footer{text-align:center;font-size:min(.72rem,3.3vw);color:#68776c;margin-top:auto;padding-top:clamp(12px,2vh,18px);letter-spacing:.03em;line-height:1.55;white-space:nowrap}
 
   /* 底部固定結果條 */
   .resultbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:radial-gradient(420px 200px at 98% -40%,rgba(246,146,60,.28),rgba(246,146,60,0) 70%),linear-gradient(135deg,#065f31 0%,#044a26 100%);color:#fff;border-top:3px solid #f62425;box-shadow:0 -4px 18px rgba(6,60,35,.25);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
@@ -203,15 +203,15 @@
  #methodSeg button{padding-left:0;padding-right:0;white-space:nowrap}
 /* 年利率純顯示無外框，空白顯示 —%，不可改 */
 @media (max-width:700px){
-  :root{--field-h:clamp(30px,calc(2.8vh + 11px),38px)}
-    :root{--sp-field:clamp(8px,calc(2.6vh - 11px),19px);--sp-card:clamp(7.5px,calc(2.6vh - 11px),18px);
+  :root{--field-h:clamp(30px,calc(2.3vh + 10px),32px)}
+    :root{--sp-field:clamp(8px,calc(2.1vh - 9px),15px);--sp-card:clamp(7.5px,calc(2.6vh - 11px),18px);
       --sp-cardpad:clamp(10px,calc(3.2vh - 12px),24px);--sp-label:clamp(4px,calc(1.3vh - 4.5px),10px);
       --sp-chip:clamp(6px,calc(1.8vh - 6px),13px)}
     header{padding-top:clamp(7px,calc(2vh - 7px),17px);padding-bottom:clamp(6px,calc(1.7vh - 5px),15px)}
-    .money input{font-size:clamp(1.25rem,calc(.9vh + 14px),1.45rem);
+    .money input{font-size:clamp(1.25rem,calc(.9vh + 14px),1.25rem);
       padding-top:clamp(4px,calc(1.5vh - 6px),9px);padding-bottom:clamp(4px,calc(1.5vh - 6px),9px)}
-    .quick button{min-height:clamp(29px,calc(3.6vh + 2px),42px)}
-    .seg button{min-height:clamp(34px,calc(4vh + 4px),50px)}
+    .quick button{min-height:clamp(29px,calc(3vh + 1px),34px)}
+    .seg button{min-height:clamp(34px,calc(3.3vh + 3px),41px)}
     .seg.small button{min-height:clamp(27px,calc(3.3vh + 4px),38px)}
     .terms button,.largeRow button{min-height:clamp(32px,calc(3.8vh + 4px),48px)}
     .largeToggle{min-height:clamp(30px,calc(4vh + 2px),46px)}
